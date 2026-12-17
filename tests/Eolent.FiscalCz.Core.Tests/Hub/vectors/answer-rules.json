@@ -1,0 +1,19 @@
+{
+  "$comment": "PRD T9: which answer counts, per environment and mode. `answer` names an entry of authority-answers.json. `becomes` is the state of a sale, or the report of a verification. `wrongAddress` means the sale is rejected with an alert that a wrong address is configured. `playground` marks an acknowledged sale of the playground, never to be shown as a valid code.",
+  "rules": [
+    { "environment": "production", "mode": "operational", "answer": "pok", "becomes": "acknowledged", "playground": false },
+    { "environment": "production", "mode": "operational", "answer": "pok-warnings", "becomes": "acknowledged", "playground": false, "warnings": [1, 6] },
+    { "environment": "production", "mode": "operational", "answer": "pok-ff", "becomes": "rejected", "wrongAddress": true },
+    { "environment": "production", "mode": "operational", "answer": "pok-test-mark-only", "becomes": "rejected", "wrongAddress": true },
+    { "environment": "production", "mode": "operational", "answer": "pok-ff-only", "becomes": "rejected", "wrongAddress": true },
+    { "environment": "playground", "mode": "operational", "answer": "pok-ff", "becomes": "acknowledged", "playground": true },
+    { "environment": "playground", "mode": "operational", "answer": "pok", "becomes": "rejected", "wrongAddress": true },
+    { "environment": "playground", "mode": "operational", "answer": "pok-test-mark-only", "becomes": "rejected", "wrongAddress": true },
+    { "environment": "playground", "mode": "operational", "answer": "pok-ff-only", "becomes": "rejected", "wrongAddress": true },
+    { "environment": "production", "mode": "verification", "answer": "err0", "becomes": "connectionWorks" },
+    { "environment": "playground", "mode": "verification", "answer": "err0-warnings", "becomes": "connectionWorks", "warnings": [6] },
+    { "environment": "production", "mode": "verification", "answer": "err2", "becomes": "reportsError", "code": 2 },
+    { "environment": "playground", "mode": "verification", "answer": "err8", "becomes": "reportsError", "code": 8 },
+    { "environment": "production", "mode": "verification", "answer": "err-1", "becomes": "reportsError", "code": -1 }
+  ]
+}

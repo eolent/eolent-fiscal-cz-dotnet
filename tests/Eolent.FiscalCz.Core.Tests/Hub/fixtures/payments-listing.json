@@ -1,0 +1,225 @@
+{
+  "$comment": "A scripted listing of the Payments API for the reconciliation job (PRD I2), at `now`: GET /payments with the seller, a paidAt range of the last 72 hours and a limit of 3, in cursor pages, newest first; a refund or reversal can come before its original. `byId` answers GET /payments/{id} for an original that is before the window. The fixture is a sketch of the records and the order, not of the Payments API's exact wire format (docs/prd/payments.md A1). Outside the window there is another record that a correct listing never returns.",
+  "now": "2027-02-10T12:00:00Z",
+  "windowHours": 72,
+  "taxpayers": [
+    {
+      "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+      "eic": "CZ99999990",
+      "enabled": true,
+      "defaultUnit": "211",
+      "defaultPointOfSale": "K1"
+    }
+  ],
+  "existingSales": [],
+  "request": {
+    "path": "/payments",
+    "query": {
+      "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+      "paidAtFrom": "2027-02-07T12:00:00Z",
+      "paidAtTo": "2027-02-10T12:00:00Z",
+      "limit": 3,
+      "sort": "-paidAt"
+    }
+  },
+  "pages": [
+    {
+      "cursor": null,
+      "items": [
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e83",
+          "invoiceNumber": "2027-000201",
+          "method": "qrPayment",
+          "channel": "inPerson",
+          "paidAt": "2027-02-10T08:00:00Z",
+          "currency": "CZK",
+          "accountingCurrency": "CZK",
+          "recordedAtConfirmation": false,
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e91",
+          "kind": "refund",
+          "amount": -10,
+          "accountingAmount": -10,
+          "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e82"
+        },
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e85",
+          "invoiceNumber": "2027-000202",
+          "method": "cash",
+          "channel": "inPerson",
+          "paidAt": "2027-02-10T07:00:00Z",
+          "currency": "CZK",
+          "accountingCurrency": "CZK",
+          "recordedAtConfirmation": false,
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e90",
+          "kind": "reversal",
+          "amount": -300,
+          "accountingAmount": -300,
+          "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e84"
+        },
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e88",
+          "invoiceNumber": "2027-000190",
+          "method": "cash",
+          "channel": "inPerson",
+          "paidAt": "2027-02-09T16:00:00Z",
+          "currency": "CZK",
+          "accountingCurrency": "CZK",
+          "recordedAtConfirmation": false,
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e89",
+          "kind": "refund",
+          "amount": -100,
+          "accountingAmount": -100,
+          "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e87"
+        }
+      ],
+      "nextCursor": "c2"
+    },
+    {
+      "cursor": "c2",
+      "items": [
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e81",
+          "invoiceNumber": "2027-000200",
+          "method": "cash",
+          "channel": "inPerson",
+          "paidAt": "2027-02-09T09:00:00Z",
+          "currency": "CZK",
+          "accountingCurrency": "CZK",
+          "recordedAtConfirmation": false,
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e86",
+          "kind": "refund",
+          "amount": -40,
+          "accountingAmount": -40,
+          "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e80"
+        },
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e85",
+          "invoiceNumber": "2027-000202",
+          "method": "cash",
+          "channel": "inPerson",
+          "paidAt": "2027-02-09T08:15:30Z",
+          "currency": "CZK",
+          "accountingCurrency": "CZK",
+          "recordedAtConfirmation": false,
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e84",
+          "kind": "payment",
+          "amount": 300,
+          "accountingAmount": 300
+        },
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e83",
+          "invoiceNumber": "2027-000201",
+          "method": "qrPayment",
+          "channel": "remote",
+          "paidAt": "2027-02-08T10:00:00Z",
+          "currency": "CZK",
+          "accountingCurrency": "CZK",
+          "recordedAtConfirmation": false,
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e82",
+          "kind": "payment",
+          "amount": 1210.5,
+          "accountingAmount": 1210.5
+        }
+      ],
+      "nextCursor": "c3"
+    },
+    {
+      "cursor": "c3",
+      "items": [
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e81",
+          "invoiceNumber": "2027-000200",
+          "method": "cash",
+          "channel": "inPerson",
+          "paidAt": "2027-02-07T12:30:00Z",
+          "currency": "CZK",
+          "accountingCurrency": "CZK",
+          "recordedAtConfirmation": false,
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e80",
+          "kind": "payment",
+          "amount": 100,
+          "accountingAmount": 100
+        }
+      ],
+      "nextCursor": null
+    }
+  ],
+  "byId": {
+    "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e87": {
+      "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+      "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e88",
+      "invoiceNumber": "2027-000190",
+      "method": "cash",
+      "channel": "inPerson",
+      "paidAt": "2027-02-05T09:00:00Z",
+      "currency": "CZK",
+      "accountingCurrency": "CZK",
+      "recordedAtConfirmation": false,
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e87",
+      "kind": "payment",
+      "amount": 800,
+      "accountingAmount": 800
+    }
+  },
+  "outsideTheWindow": [
+    {
+      "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+      "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e96",
+      "invoiceNumber": "2027-000180",
+      "method": "cash",
+      "channel": "inPerson",
+      "paidAt": "2027-02-06T12:00:00Z",
+      "currency": "CZK",
+      "accountingCurrency": "CZK",
+      "recordedAtConfirmation": false,
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e95",
+      "kind": "payment",
+      "amount": 1210.5,
+      "accountingAmount": 1210.5
+    }
+  ],
+  "expectCreatedInOrder": [
+    {
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e80",
+      "porad_cis": "2027-000200/1",
+      "celk_trzba": "100.00"
+    },
+    {
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e84",
+      "porad_cis": "2027-000202/1",
+      "celk_trzba": "300.00"
+    },
+    {
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e86",
+      "porad_cis": "2027-000200/2",
+      "celk_trzba": "-40.00"
+    },
+    {
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e87",
+      "porad_cis": "2027-000190/1",
+      "celk_trzba": "800.00"
+    },
+    {
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e89",
+      "porad_cis": "2027-000190/2",
+      "celk_trzba": "-100.00"
+    },
+    {
+      "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e90",
+      "porad_cis": "2027-000202/2",
+      "celk_trzba": "-300.00"
+    }
+  ],
+  "expectNoSaleFor": [
+    "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e82",
+    "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e91"
+  ],
+  "notes": "The remote payment has no sale, so the in-person refund pointing at it has none either (F3). The original before the window is created first, then its refund. Running the job twice, or beside the webhooks, creates nothing more (O2)."
+}

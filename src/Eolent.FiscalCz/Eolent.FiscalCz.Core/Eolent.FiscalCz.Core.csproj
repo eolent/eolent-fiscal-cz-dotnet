@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Eolent.FiscalCz.Core</PackageId>
+    <Description>The kernel-independent core of the Eolent fiscal-cz add-on (EET 2.0): the signed message, the answer and its checks, the rules of a sale and of its retries.</Description>
+    <RootNamespace>Eolent.FiscalCz</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Xml" />
+  </ItemGroup>
+
+</Project>
