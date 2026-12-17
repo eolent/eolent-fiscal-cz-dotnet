@@ -1,6 +1,7 @@
 using Eolent.FiscalCz.Application;
 using Eolent.FiscalCz.Infrastructure;
 using Eolent.Kernel.Data;
+using Eolent.Kernel.Jobs;
 using Eolent.Kernel.Modules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -21,5 +22,10 @@ public sealed class FiscalCzModule : EolentModule
         services.TryAddScoped<ITaxpayerStore, EfTaxpayerStore>();
         services.TryAddScoped<ISaleStore, EfSaleStore>();
         services.TryAddScoped<SaleIntakeService>();
+        services.TryAddScoped<SaleSender>();
+        services.AddOptions<SaleSenderOptions>().BindConfiguration("FiscalCz:Sender");
+        services.AddEolentJob<SendPendingSalesJob>(FiscalCzJobs.SendPendingSales);
+        services.AddEolentJob<CheckOverdueSalesJob>(FiscalCzJobs.CheckOverdueSales);
+        services.AddHostedService<SaleSweepService>();
     }
 }

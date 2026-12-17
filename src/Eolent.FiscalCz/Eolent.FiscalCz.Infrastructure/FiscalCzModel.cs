@@ -144,6 +144,25 @@ public sealed class EfSaleStore : ISaleStore
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Guid>> DueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken)
+        => await _context.Set<RegisteredSale>().AsNoTracking()
+            .Where(s => s.PoradCis != null
+                && (((s.State == "pending" || s.State == "retryWait") && s.NextAttemptAt <= now) || (s.State == "sending" && s.ClaimExpiresAt <= now)))
+            .OrderBy(static s => s.NextAttemptAt).ThenBy(static s => s.Id)
+            .Select(static s => s.Id).Take(limit)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RegisteredSale>> OverdueCandidatesAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken)
+    {
+        var cutoff = now - TimeSpan.FromHours(12);
+        return await _context.Set<RegisteredSale>()
+            .Where(s => s.State != "acknowledged" && s.DatTrzby != null && s.DatTrzby <= cutoff && (s.OverdueHoursPublished == null || !s.OverdueHoursPublished.Contains("40")))
+            .OrderBy(static s => s.DatTrzby).Take(limit)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public Task<RegisteredSale?> GetAsync(Guid id, CancellationToken cancellationToken) => _context.Set<RegisteredSale>().SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
 
     /// <inheritdoc />

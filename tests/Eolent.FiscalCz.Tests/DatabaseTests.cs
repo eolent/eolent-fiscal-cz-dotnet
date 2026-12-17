@@ -247,6 +247,39 @@ public abstract class FiscalCzDataContract
         await Rejects.SaveAsync(() => context.SaveChangesAsync());
     }
 
+    private static List<Guid> Sorted(params Guid[] ids) => [.. ids.Order()];
+
+    [Fact]
+    [Trait("requirement", "T6")]
+    public async Task The_queries_of_the_sender_translate_and_find_what_is_due_and_what_is_overdue()
+    {
+        var database = Guid.NewGuid().ToString();
+        await using var context = Open(database);
+        using var tenant = AmbientTenantContext.Use(TenantA);
+        var taxpayer = await SaveTaxpayerAsync(context);
+        var due = NewSale(taxpayer, number: "D/1", counter: null);
+        var later = NewSale(taxpayer, number: "D/2", counter: null);
+        later.NextAttemptAt = At.AddHours(1);
+        var crashed = NewSale(taxpayer, number: "D/3", counter: null);
+        crashed.State = "sending";
+        crashed.ClaimExpiresAt = At.AddMinutes(2);
+        var done = NewSale(taxpayer, number: "D/4", counter: null);
+        done.State = "acknowledged";
+        var alerted = NewSale(taxpayer, number: "D/5", counter: null);
+        alerted.OverdueHoursPublished = "12,40";
+        context.AddRange(due, later, crashed, done, alerted);
+        await context.SaveChangesAsync();
+
+        var store = new EfSaleStore(context);
+        var now = At.AddMinutes(10);
+        Assert.Equal(Sorted(due.Id, alerted.Id, crashed.Id), [.. (await store.DueAsync(now, 10, CancellationToken.None)).Order()]);
+        Assert.DoesNotContain(crashed.Id, await store.DueAsync(At.AddMinutes(1), 10, CancellationToken.None));
+        Assert.DoesNotContain(later.Id, await store.DueAsync(now, 10, CancellationToken.None));
+        Assert.Empty((await store.OverdueCandidatesAsync(At.AddHours(11), 10, CancellationToken.None)));
+        var overdue = await store.OverdueCandidatesAsync(At.AddHours(13), 10, CancellationToken.None);
+        Assert.Equal(Sorted(due.Id, later.Id, crashed.Id), [.. overdue.Select(static s => s.Id).Order()]);
+    }
+
     [Fact]
     public async Task A_tenant_sees_only_its_own_sales_and_a_sale_cannot_point_at_another_tenants_taxpayer()
     {
