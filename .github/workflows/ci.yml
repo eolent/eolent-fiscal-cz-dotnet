@@ -26,7 +26,7 @@ jobs:
         with:
           global-json-file: global.json
       # The client tests run the hub's own fake authority, which is a Node program.
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: dotnet restore
