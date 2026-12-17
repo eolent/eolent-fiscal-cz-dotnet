@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="Eolent.Kernel.Data" />
+    <PackageReference Include="Eolent.Kernel.Http" />
     <PackageReference Include="Eolent.Architecture" PrivateAssets="all" ExcludeAssets="compile;runtime" />
     <ProjectReference Include="..\Eolent.FiscalCz.Application\Eolent.FiscalCz.Application.csproj" />
     <ProjectReference Include="..\Eolent.FiscalCz.Contracts\Eolent.FiscalCz.Contracts.csproj" />

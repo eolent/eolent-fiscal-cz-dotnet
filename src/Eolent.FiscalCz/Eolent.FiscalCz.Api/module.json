@@ -42,6 +42,21 @@
   ],
   "settings": [
     {
+      "name": "FiscalCz.Payments.BaseAddress",
+      "displayName": "Address of the Payments API",
+      "description": "The base address the reconciliation reads the payment records from, for example the address of the application that runs the Payments add-on.",
+      "valueType": "string",
+      "default": "",
+      "scope": "tenant"
+    },
+    {
+      "name": "FiscalCz.Payments.ApiToken",
+      "displayName": "Token that may read payments",
+      "description": "A bearer token with the permission Payments.Payments.Read. Write-only.",
+      "valueType": "secret",
+      "scope": "tenant"
+    },
+    {
       "name": "FiscalCz.Payments.WebhookSecret",
       "displayName": "Signing secret of the Payments webhook",
       "description": "The secret of the webhook subscription that delivers the payment events of this tenant to the sidecar (Standard Webhooks, whsec_...). Write-only.",
@@ -117,6 +132,20 @@
   ],
   "operations": [],
   "jobs": [
+    {
+      "name": "FiscalCz.Payments.Reconcile",
+      "displayName": "Reconcile the sales with the Payments API",
+      "description": "Lists the last 72 hours of the records of every enabled taxpayer's seller and creates the sales that are missing. Also started once after the sidecar starts.",
+      "schedule": {
+        "cron": "7 * * * *",
+        "timeZone": "Europe/Prague"
+      },
+      "tenancy": "perTenant",
+      "timeout": "PT10M",
+      "retry": {
+        "maxAttempts": 3
+      }
+    },
     {
       "name": "FiscalCz.Certificates.CheckExpiry",
       "displayName": "Publish the certificate expiry alerts",

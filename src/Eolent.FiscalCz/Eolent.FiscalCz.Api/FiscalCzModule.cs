@@ -1,8 +1,10 @@
 using Eolent.FiscalCz.Application;
+using Eolent.FiscalCz.Application.Reconciliation;
 using Eolent.FiscalCz.Application.Settings;
 using Eolent.FiscalCz.Infrastructure;
 using Eolent.Kernel.AspNetCore;
 using Eolent.Kernel.Data;
+using Eolent.Kernel.Http;
 using Eolent.Kernel.Jobs;
 using Eolent.Kernel.Modules;
 using Eolent.Kernel.Settings;
@@ -35,6 +37,15 @@ public sealed class FiscalCzModule : EolentModule
         services.TryAddScoped<TaxpayerSettingsService>();
         services.TryAddScoped<CertificateExpiryService>();
         services.AddEolentJob<CheckCertificatesJob>(FiscalCzJobs.CheckCertificates);
+        services.AddOptions<ReconciliationOptions>().BindConfiguration("FiscalCz:Reconciliation");
+        services.AddEolentHttpClient<IPaymentsSource, PaymentsApiClient>(PaymentsApiClient.Settings.ClientName, options =>
+        {
+            options.BaseAddressSetting = PaymentsApiClient.Settings.BaseAddress;
+            options.Authentication = OutgoingAuthentication.Bearer(PaymentsApiClient.Settings.ApiToken);
+        });
+        services.TryAddScoped<ReconciliationService>();
+        services.AddEolentJob<ReconcilePaymentsJob>(FiscalCzJobs.ReconcilePayments);
+        services.AddHostedService<ReconcileOnStartService>();
         services.TryAddScoped<SaleSender>();
         services.AddOptions<SaleSenderOptions>().BindConfiguration("FiscalCz:Sender");
         services.AddEolentJob<SendPendingSalesJob>(FiscalCzJobs.SendPendingSales);
