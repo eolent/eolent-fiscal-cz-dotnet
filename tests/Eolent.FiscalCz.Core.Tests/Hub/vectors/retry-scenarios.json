@@ -1,0 +1,851 @@
+{
+  "$comment": "Retry and state scenarios for docs/prd/fiscal-cz.md T1 to T3, T7, T9 to T11, driven by a fake clock: time is whole seconds from the moment the sale is stored, and the authority answers each attempt with the next entry of `authority` (ids of authority-answers.json; `crash` is a sender that dies after sending; an empty list means no answer). `afterPreviousResultSeconds` is the wait from the moment the previous attempt ended (its answer, or the client's response-time limit of 5 s for a timeout or no answer) to the start of the next, nominal, and conforms within 20 percent either way (the jitter band). `jitter` says which end the scenario runs at. Reference model: lib/outbox-model.mjs.",
+  "scenarios": [
+    {
+      "id": "T1-T2-backoff-none",
+      "requirements": [
+        "T1",
+        "T2"
+      ],
+      "description": "Seven attempts, six different transient failures, then an acknowledgement. The waits are 30 s, 2 min, 10 min, then 30 min, counted from the failure of the previous attempt (a timeout ends after the client's limit of 5 s). Jitter: none. Every attempt has a new uuid_zpravy, only the first has prvni_zaslani true, and the six values never change.",
+      "config": {
+        "jitter": "none"
+      },
+      "sales": [
+        {
+          "id": "s1",
+          "authority": [
+            "err-1",
+            "http503",
+            "timeout",
+            "no-answer",
+            "wrong-uuid",
+            "err-1",
+            "pok"
+          ]
+        }
+      ],
+      "untilSeconds": 10000,
+      "expect": {
+        "attemptsBySale": {
+          "s1": [
+            {
+              "outcome": "err-1",
+              "prvni_zaslani": true
+            },
+            {
+              "outcome": "http503",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 30
+            },
+            {
+              "outcome": "timeout",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 120
+            },
+            {
+              "outcome": "no-answer",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 600
+            },
+            {
+              "outcome": "wrong-uuid",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            },
+            {
+              "outcome": "err-1",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            },
+            {
+              "outcome": "pok",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            }
+          ]
+        },
+        "final": {
+          "s1": {
+            "state": "acknowledged",
+            "late": false
+          }
+        }
+      }
+    },
+    {
+      "id": "T1-T2-backoff-max",
+      "requirements": [
+        "T1",
+        "T2"
+      ],
+      "description": "Seven attempts, six different transient failures, then an acknowledgement. The waits are 30 s, 2 min, 10 min, then 30 min, counted from the failure of the previous attempt (a timeout ends after the client's limit of 5 s). Jitter: longest waits. Every attempt has a new uuid_zpravy, only the first has prvni_zaslani true, and the six values never change.",
+      "config": {
+        "jitter": "max"
+      },
+      "sales": [
+        {
+          "id": "s1",
+          "authority": [
+            "err-1",
+            "http503",
+            "timeout",
+            "no-answer",
+            "wrong-uuid",
+            "err-1",
+            "pok"
+          ]
+        }
+      ],
+      "untilSeconds": 10000,
+      "expect": {
+        "attemptsBySale": {
+          "s1": [
+            {
+              "outcome": "err-1",
+              "prvni_zaslani": true
+            },
+            {
+              "outcome": "http503",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 30
+            },
+            {
+              "outcome": "timeout",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 120
+            },
+            {
+              "outcome": "no-answer",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 600
+            },
+            {
+              "outcome": "wrong-uuid",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            },
+            {
+              "outcome": "err-1",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            },
+            {
+              "outcome": "pok",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            }
+          ]
+        },
+        "final": {
+          "s1": {
+            "state": "acknowledged",
+            "late": false
+          }
+        }
+      }
+    },
+    {
+      "id": "T1-T2-backoff-min",
+      "requirements": [
+        "T1",
+        "T2"
+      ],
+      "description": "Seven attempts, six different transient failures, then an acknowledgement. The waits are 30 s, 2 min, 10 min, then 30 min, counted from the failure of the previous attempt (a timeout ends after the client's limit of 5 s). Jitter: shortest waits. Every attempt has a new uuid_zpravy, only the first has prvni_zaslani true, and the six values never change.",
+      "config": {
+        "jitter": "min"
+      },
+      "sales": [
+        {
+          "id": "s1",
+          "authority": [
+            "err-1",
+            "http503",
+            "timeout",
+            "no-answer",
+            "wrong-uuid",
+            "err-1",
+            "pok"
+          ]
+        }
+      ],
+      "untilSeconds": 10000,
+      "expect": {
+        "attemptsBySale": {
+          "s1": [
+            {
+              "outcome": "err-1",
+              "prvni_zaslani": true
+            },
+            {
+              "outcome": "http503",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 30
+            },
+            {
+              "outcome": "timeout",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 120
+            },
+            {
+              "outcome": "no-answer",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 600
+            },
+            {
+              "outcome": "wrong-uuid",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            },
+            {
+              "outcome": "err-1",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            },
+            {
+              "outcome": "pok",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 1800
+            }
+          ]
+        },
+        "final": {
+          "s1": {
+            "state": "acknowledged",
+            "late": false
+          }
+        }
+      }
+    },
+    {
+      "id": "T2-no-fixed-end",
+      "requirements": [
+        "T2"
+      ],
+      "description": "An authority that never answers: the sale is tried every 30 minutes for more than a day and is still waiting, never rejected.",
+      "sales": [
+        {
+          "id": "s1",
+          "authority": []
+        }
+      ],
+      "untilSeconds": 100000,
+      "expect": {
+        "minAttempts": {
+          "s1": 58
+        },
+        "stateAt": [
+          {
+            "sale": "s1",
+            "at": 100000,
+            "state": "retryWait"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T3-final-errors",
+      "requirements": [
+        "T3"
+      ],
+      "description": "Each final error code rejects the sale on the first attempt, publishes fiscal-cz.sale.rejected with the code, and the sale is never tried again by itself, not in 25 hours.",
+      "sales": [
+        {
+          "id": "e2",
+          "authority": [
+            "err2"
+          ]
+        },
+        {
+          "id": "e3",
+          "authority": [
+            "err3"
+          ]
+        },
+        {
+          "id": "e4",
+          "authority": [
+            "err4"
+          ]
+        },
+        {
+          "id": "e6",
+          "authority": [
+            "err6"
+          ]
+        },
+        {
+          "id": "e7",
+          "authority": [
+            "err7"
+          ]
+        },
+        {
+          "id": "e8",
+          "authority": [
+            "err8"
+          ]
+        }
+      ],
+      "untilSeconds": 90000,
+      "expect": {
+        "attemptsBySale": {
+          "e2": [
+            {
+              "outcome": "err2",
+              "prvni_zaslani": true
+            }
+          ],
+          "e3": [
+            {
+              "outcome": "err3",
+              "prvni_zaslani": true
+            }
+          ],
+          "e4": [
+            {
+              "outcome": "err4",
+              "prvni_zaslani": true
+            }
+          ],
+          "e6": [
+            {
+              "outcome": "err6",
+              "prvni_zaslani": true
+            }
+          ],
+          "e7": [
+            {
+              "outcome": "err7",
+              "prvni_zaslani": true
+            }
+          ],
+          "e8": [
+            {
+              "outcome": "err8",
+              "prvni_zaslani": true
+            }
+          ]
+        },
+        "final": {
+          "e2": {
+            "state": "rejected"
+          },
+          "e3": {
+            "state": "rejected"
+          },
+          "e4": {
+            "state": "rejected"
+          },
+          "e6": {
+            "state": "rejected"
+          },
+          "e7": {
+            "state": "rejected"
+          },
+          "e8": {
+            "state": "rejected"
+          }
+        },
+        "events": [
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "e2",
+            "code": 2,
+            "at": 0
+          },
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "e3",
+            "code": 3,
+            "at": 0
+          },
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "e4",
+            "code": 4,
+            "at": 0
+          },
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "e6",
+            "code": 6,
+            "at": 0
+          },
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "e7",
+            "code": 7,
+            "at": 0
+          },
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "e8",
+            "code": 8,
+            "at": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "T1-T3-resend",
+      "requirements": [
+        "T1",
+        "T3"
+      ],
+      "description": "A rejected sale stays rejected until a person resends it at 1 hour. It goes back to pending and its next attempt is a repeat: prvni_zaslani false, a new uuid_zpravy, the same six values.",
+      "sales": [
+        {
+          "id": "r1",
+          "authority": [
+            "err8",
+            "pok"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "at": 3600,
+          "do": "resend",
+          "sale": "r1"
+        }
+      ],
+      "untilSeconds": 7200,
+      "expect": {
+        "attemptsBySale": {
+          "r1": [
+            {
+              "outcome": "err8",
+              "prvni_zaslani": true
+            },
+            {
+              "outcome": "pok",
+              "prvni_zaslani": false
+            }
+          ]
+        },
+        "stateAt": [
+          {
+            "sale": "r1",
+            "at": 3599,
+            "state": "rejected"
+          },
+          {
+            "sale": "r1",
+            "at": 3600,
+            "state": "acknowledged"
+          }
+        ],
+        "final": {
+          "r1": {
+            "state": "acknowledged",
+            "pok": "7d3c9b2e-4a15-4f6b-8e07-c1d2a3b4e5f6-3a"
+          }
+        }
+      }
+    },
+    {
+      "id": "T7-crashed-claim",
+      "requirements": [
+        "T7",
+        "T1"
+      ],
+      "description": "A sender claims the sale, sends, and crashes before it records the answer. The sale stays sending (no second sender takes it) until the claim of 300 s expires, and is then claimable again: the next attempt is a repeat (prvni_zaslani false, a new uuid_zpravy).",
+      "config": {
+        "claimTtlSeconds": 300
+      },
+      "sales": [
+        {
+          "id": "c1",
+          "authority": [
+            "crash",
+            "pok"
+          ]
+        }
+      ],
+      "untilSeconds": 600,
+      "expect": {
+        "attemptsBySale": {
+          "c1": [
+            {
+              "outcome": "crash",
+              "prvni_zaslani": true
+            },
+            {
+              "outcome": "pok",
+              "prvni_zaslani": false
+            }
+          ]
+        },
+        "stateAt": [
+          {
+            "sale": "c1",
+            "at": 1,
+            "state": "sending"
+          },
+          {
+            "sale": "c1",
+            "at": 299,
+            "state": "sending"
+          },
+          {
+            "sale": "c1",
+            "at": 300,
+            "state": "acknowledged"
+          }
+        ],
+        "final": {
+          "c1": {
+            "state": "acknowledged"
+          }
+        }
+      }
+    },
+    {
+      "id": "T9-production-wrong-address",
+      "requirements": [
+        "T9"
+      ],
+      "description": "In production an acknowledgement with the test mark and a POK ending in -ff means a wrong address: the sale is rejected, an alert event is published, and it is not tried again.",
+      "config": {
+        "environment": "production"
+      },
+      "sales": [
+        {
+          "id": "w1",
+          "authority": [
+            "pok-ff"
+          ]
+        }
+      ],
+      "untilSeconds": 3600,
+      "expect": {
+        "attemptsBySale": {
+          "w1": [
+            {
+              "outcome": "pok-ff",
+              "prvni_zaslani": true
+            }
+          ]
+        },
+        "final": {
+          "w1": {
+            "state": "rejected"
+          }
+        },
+        "events": [
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "w1",
+            "wrongAddress": true,
+            "at": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "T9-playground-acknowledged",
+      "requirements": [
+        "T9"
+      ],
+      "description": "In the playground an acknowledgement with the test mark and a -ff POK is acknowledged and marked as playground.",
+      "config": {
+        "environment": "playground"
+      },
+      "sales": [
+        {
+          "id": "p1",
+          "authority": [
+            "pok-ff"
+          ]
+        }
+      ],
+      "untilSeconds": 60,
+      "expect": {
+        "final": {
+          "p1": {
+            "state": "acknowledged",
+            "playground": true
+          }
+        }
+      }
+    },
+    {
+      "id": "T9-playground-wrong-address",
+      "requirements": [
+        "T9"
+      ],
+      "description": "In the playground an acknowledgement without the test mark is a wrong address: rejected.",
+      "config": {
+        "environment": "playground"
+      },
+      "sales": [
+        {
+          "id": "p1",
+          "authority": [
+            "pok"
+          ]
+        }
+      ],
+      "untilSeconds": 3600,
+      "expect": {
+        "final": {
+          "p1": {
+            "state": "rejected"
+          }
+        },
+        "events": [
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "p1",
+            "wrongAddress": true,
+            "at": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "T9-warnings-kept",
+      "requirements": [
+        "T8",
+        "T9"
+      ],
+      "description": "An acknowledgement with warnings 1 and 6 is acknowledged; the warnings are kept.",
+      "sales": [
+        {
+          "id": "k1",
+          "authority": [
+            "pok-warnings"
+          ]
+        }
+      ],
+      "untilSeconds": 60,
+      "expect": {
+        "final": {
+          "k1": {
+            "state": "acknowledged",
+            "warnings": [
+              1,
+              6
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "T10-never-answered",
+      "requirements": [
+        "T10"
+      ],
+      "description": "A sale that is never acknowledged publishes fiscal-cz.sale.overdue at 12 hours and at 40 hours after its time (within the 15-minute period of the job), once each, and is still being tried at 41 hours.",
+      "sales": [
+        {
+          "id": "o1",
+          "authority": []
+        }
+      ],
+      "untilSeconds": 150000,
+      "expect": {
+        "events": [
+          {
+            "type": "fiscal-cz.sale.overdue",
+            "sale": "o1",
+            "hours": 12,
+            "at": 43200,
+            "toleranceSeconds": 900
+          },
+          {
+            "type": "fiscal-cz.sale.overdue",
+            "sale": "o1",
+            "hours": 40,
+            "at": 144000,
+            "toleranceSeconds": 900
+          }
+        ],
+        "noOtherEvents": true,
+        "minAttempts": {
+          "o1": 80
+        }
+      }
+    },
+    {
+      "id": "T10-rejected-left-alone",
+      "requirements": [
+        "T10",
+        "T3"
+      ],
+      "description": "A rejected sale that nobody fixes is also overdue: the same two events.",
+      "sales": [
+        {
+          "id": "o1",
+          "authority": [
+            "err8"
+          ]
+        }
+      ],
+      "untilSeconds": 150000,
+      "expect": {
+        "events": [
+          {
+            "type": "fiscal-cz.sale.rejected",
+            "sale": "o1",
+            "code": 8,
+            "at": 0
+          },
+          {
+            "type": "fiscal-cz.sale.overdue",
+            "sale": "o1",
+            "hours": 12,
+            "at": 43200,
+            "toleranceSeconds": 900
+          },
+          {
+            "type": "fiscal-cz.sale.overdue",
+            "sale": "o1",
+            "hours": 40,
+            "at": 144000,
+            "toleranceSeconds": 900
+          }
+        ],
+        "noOtherEvents": true
+      }
+    },
+    {
+      "id": "T10-late",
+      "requirements": [
+        "T10"
+      ],
+      "description": "Two sales that were made 50 seconds short of 48 hours before the sidecar stored them. One is acknowledged at 30 s (47 h 59 min 40 s after its time): not late. The other at 150 s (more than 48 hours): late.",
+      "sales": [
+        {
+          "id": "in-time",
+          "soldSecondsBeforeStored": 172750,
+          "authority": [
+            "err-1",
+            "pok"
+          ]
+        },
+        {
+          "id": "too-late",
+          "soldSecondsBeforeStored": 172750,
+          "authority": [
+            "err-1",
+            "err-1",
+            "pok"
+          ]
+        }
+      ],
+      "untilSeconds": 300,
+      "expect": {
+        "final": {
+          "in-time": {
+            "state": "acknowledged",
+            "late": false
+          },
+          "too-late": {
+            "state": "acknowledged",
+            "late": true
+          }
+        },
+        "events": [
+          {
+            "type": "fiscal-cz.sale.acknowledged",
+            "sale": "in-time",
+            "late": false,
+            "at": 30
+          },
+          {
+            "type": "fiscal-cz.sale.acknowledged",
+            "sale": "too-late",
+            "late": true,
+            "at": 150
+          }
+        ]
+      }
+    },
+    {
+      "id": "T11-drain-rate",
+      "requirements": [
+        "T11"
+      ],
+      "description": "After an outage 100 sales are waiting. With a drain rate of 2 attempts a second no second sees more than 2 attempts, and the last two sales are sent at second 49.",
+      "config": {
+        "drainPerSecond": 2
+      },
+      "salesGenerated": {
+        "count": 100,
+        "prefix": "d",
+        "authority": [
+          "pok"
+        ]
+      },
+      "untilSeconds": 120,
+      "expect": {
+        "maxAttemptsPerSecond": 2,
+        "stateAt": [
+          {
+            "sale": "d100",
+            "at": 48,
+            "state": "pending"
+          },
+          {
+            "sale": "d100",
+            "at": 49,
+            "state": "acknowledged"
+          },
+          {
+            "sale": "d1",
+            "at": 0,
+            "state": "acknowledged"
+          }
+        ],
+        "final": {
+          "d1": {
+            "state": "acknowledged"
+          },
+          "d100": {
+            "state": "acknowledged"
+          }
+        }
+      }
+    },
+    {
+      "id": "T9-verification-answer-to-a-sale",
+      "requirements": [
+        "T9",
+        "T2"
+      ],
+      "description": "A sale is never sent in verification mode, so error 0 (verification passed) is no acknowledgement of a sale. If the authority answers one anyway, the sale is not acknowledged and not rejected: it is a transient failure and is tried again after 30 s.",
+      "sales": [
+        {
+          "id": "v1",
+          "authority": [
+            "err0",
+            "pok"
+          ]
+        }
+      ],
+      "untilSeconds": 100,
+      "expect": {
+        "attemptsBySale": {
+          "v1": [
+            {
+              "outcome": "err0",
+              "prvni_zaslani": true
+            },
+            {
+              "outcome": "pok",
+              "prvni_zaslani": false,
+              "afterPreviousResultSeconds": 30
+            }
+          ]
+        },
+        "final": {
+          "v1": {
+            "state": "acknowledged"
+          }
+        }
+      }
+    }
+  ]
+}

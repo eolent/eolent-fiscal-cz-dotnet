@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.FiscalCz.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Eolent.FiscalCz\Eolent.FiscalCz.Core\Eolent.FiscalCz.Core.csproj" />
+    <!-- The hub's conformance material, copied by scripts/sync-hub.sh at the ref in Hub/HUB_REF. -->
+    <Content Include="Hub\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="Hub" />
+  </ItemGroup>
+
+</Project>

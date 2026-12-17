@@ -1,0 +1,1079 @@
+{
+  "$comment": "Sample payment events (the `data` of payments.payment.received, .refunded and .reversed, valid against modules/events/) with the sale each one creates under PRD F1 to F7, or none, or a rejection. `taxpayers` defaults to one enabled taxpayer for the seller 6b1f0f7e-...e02; `existingSales` are the sales the module already holds, which decide the n of F6 and the originals of F3. `six` holds the six values the authority identifies the sale by. Checked by selfcheck.test.mjs through lib/derive.mjs. A case may give `existingSalesRepeat` {count, sale} instead of listing the same existing sale count times.",
+  "defaultTaxpayers": [
+    {
+      "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+      "eic": "CZ99999990",
+      "enabled": true,
+      "defaultUnit": "211",
+      "defaultPointOfSale": "K1"
+    }
+  ],
+  "cases": [
+    {
+      "id": "f1-cash-in-person",
+      "requirements": [
+        "F1"
+      ],
+      "description": "Cash at the counter is a registered sale.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e10",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f1-card-in-person",
+      "requirements": [
+        "F1"
+      ],
+      "description": "A card on a terminal at the counter is a registered sale.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "card",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e11",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f1-qr-in-person",
+      "requirements": [
+        "F1"
+      ],
+      "description": "A QR payment paid on the spot is a registered sale: the channel decides, never the method.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "qrPayment",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e12",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f1-qr-remote",
+      "requirements": [
+        "F1"
+      ],
+      "description": "The same QR payment paid later from home is not.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "qrPayment",
+        "channel": "remote",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e13",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "none",
+        "reason": "channel"
+      }
+    },
+    {
+      "id": "f1-transfer-remote",
+      "requirements": [
+        "F1"
+      ],
+      "description": "A bank transfer is remote and creates no sale; this is not an error.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "bankTransfer",
+        "channel": "remote",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e14",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "none",
+        "reason": "channel"
+      }
+    },
+    {
+      "id": "f1-postal-collection",
+      "requirements": [
+        "F1"
+      ],
+      "description": "Cash on delivery collected by a postal service creates no sale.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cashOnDelivery",
+        "channel": "postalCollection",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e15",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "none",
+        "reason": "channel"
+      }
+    },
+    {
+      "id": "f1-offset",
+      "requirements": [
+        "F1"
+      ],
+      "description": "A set-off is not a payment of money, even in person.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "offset",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e16",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "none",
+        "reason": "offset"
+      }
+    },
+    {
+      "id": "f1-no-enabled-taxpayer",
+      "requirements": [
+        "F1"
+      ],
+      "description": "A seller that no enabled taxpayer covers creates no sale and is not an error.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e99",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e17",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "none",
+        "reason": "noEnabledTaxpayer"
+      }
+    },
+    {
+      "id": "f1-taxpayer-disabled",
+      "requirements": [
+        "F1"
+      ],
+      "description": "A disabled taxpayer registers nothing.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e18",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "none",
+        "reason": "noEnabledTaxpayer"
+      },
+      "taxpayers": [
+        {
+          "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+          "eic": "CZ99999990",
+          "enabled": false,
+          "defaultUnit": "211",
+          "defaultPointOfSale": "K1"
+        }
+      ]
+    },
+    {
+      "id": "f2-deposit-and-balance",
+      "requirements": [
+        "F2",
+        "F6"
+      ],
+      "description": "A deposit and a balance are two sales of one invoice: the second one is number 2.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-12T14:00:00Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e19",
+        "kind": "payment",
+        "amount": 500,
+        "accountingAmount": 500
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/2",
+          "dat_trzby": "2027-01-12T15:00:00+01:00",
+          "celk_trzba": "500.00"
+        }
+      },
+      "existingSales": [
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      ]
+    },
+    {
+      "id": "f3-refund",
+      "requirements": [
+        "F3"
+      ],
+      "description": "An in-person refund of a registered payment is a negative sale with the next number, at the refund's own time.",
+      "eventType": "payments.payment.refunded",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-06T08:00:01Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e20",
+        "kind": "refund",
+        "amount": -250,
+        "accountingAmount": -250,
+        "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50"
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/2",
+          "dat_trzby": "2027-01-06T09:00:01+01:00",
+          "celk_trzba": "-250.00"
+        }
+      },
+      "existingSales": [
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      ]
+    },
+    {
+      "id": "f3-reversal-of-payment",
+      "requirements": [
+        "F3"
+      ],
+      "description": "The reversal of a payment is a negative sale of the full amount.",
+      "eventType": "payments.payment.reversed",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e21",
+        "kind": "reversal",
+        "amount": -1210.5,
+        "accountingAmount": -1210.5,
+        "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50"
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/2",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "-1210.50"
+        }
+      },
+      "existingSales": [
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      ]
+    },
+    {
+      "id": "f3-reversal-of-refund",
+      "requirements": [
+        "F3"
+      ],
+      "description": "The reversal of a refund is a positive sale.",
+      "eventType": "payments.payment.reversed",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e22",
+        "kind": "reversal",
+        "amount": 250,
+        "accountingAmount": 250,
+        "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50"
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/3",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "250.00"
+        }
+      },
+      "existingSales": [
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        },
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e51",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      ]
+    },
+    {
+      "id": "f3-refund-of-unregistered",
+      "requirements": [
+        "F3"
+      ],
+      "description": "A refund of a payment that was never a registered sale (a remote one) is not registered.",
+      "eventType": "payments.payment.refunded",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e23",
+        "kind": "refund",
+        "amount": -250,
+        "accountingAmount": -250,
+        "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e60"
+      },
+      "expect": {
+        "action": "none",
+        "reason": "originalNotRegistered"
+      },
+      "existingSales": [
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      ]
+    },
+    {
+      "id": "f3-refund-remote",
+      "requirements": [
+        "F3"
+      ],
+      "description": "A refund made remotely is not registered, though its payment was.",
+      "eventType": "payments.payment.refunded",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "remote",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e24",
+        "kind": "refund",
+        "amount": -250,
+        "accountingAmount": -250,
+        "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50"
+      },
+      "expect": {
+        "action": "none",
+        "reason": "channel"
+      },
+      "existingSales": [
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      ]
+    },
+    {
+      "id": "f4-winter",
+      "requirements": [
+        "F4"
+      ],
+      "description": "The time is the event's paidAt in local time with its offset: winter is +01:00.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e25",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f4-summer",
+      "requirements": [
+        "F4"
+      ],
+      "description": "Summer is +02:00.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-07-15T21:59:58Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e26",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-07-15T23:59:58+02:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f4-spring-forward",
+      "requirements": [
+        "F4"
+      ],
+      "description": "Just before and after the change to summer time (2027-03-28 01:00 UTC): the offset changes with the instant.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-03-28T01:00:00Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e27",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-03-28T03:00:00+02:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f4-fall-back",
+      "requirements": [
+        "F4"
+      ],
+      "description": "The first instant after the change back (2027-10-31 01:00 UTC) is 02:00 with +01:00.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-10-31T01:00:00Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e28",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-10-31T02:00:00+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f4-fractions-cut",
+      "requirements": [
+        "F4"
+      ],
+      "description": "Fractions of a second are cut, never rounded up.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12.999Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e29",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f5-czk",
+      "requirements": [
+        "F5"
+      ],
+      "description": "A payment in CZK: the amount of the event.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e30",
+        "kind": "payment",
+        "amount": 99999999.99,
+        "accountingAmount": 99999999.99
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "99999999.99"
+        }
+      }
+    },
+    {
+      "id": "f5-foreign-with-czk-accounting",
+      "requirements": [
+        "F5"
+      ],
+      "description": "A payment in EUR of a seller that accounts in CZK: the accounting amount.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "EUR",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e31",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 30504.6
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "30504.60"
+        }
+      }
+    },
+    {
+      "id": "f5-foreign-without-czk-accounting",
+      "requirements": [
+        "F5"
+      ],
+      "description": "A payment in another currency of a seller whose accounting currency is not CZK is rejected with a message.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "USD",
+        "accountingCurrency": "EUR",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e32",
+        "kind": "payment",
+        "amount": 100,
+        "accountingAmount": 92
+      },
+      "expect": {
+        "action": "rejected",
+        "reason": "foreignCurrencyWithoutCzkAccounting"
+      }
+    },
+    {
+      "id": "f5-too-big",
+      "requirements": [
+        "F5"
+      ],
+      "description": "An amount of 100 000 000 or more is rejected.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e33",
+        "kind": "payment",
+        "amount": 100000000,
+        "accountingAmount": 100000000
+      },
+      "expect": {
+        "action": "rejected",
+        "reason": "amountTooBig"
+      }
+    },
+    {
+      "id": "f5-no-negative-zero",
+      "requirements": [
+        "F5"
+      ],
+      "description": "A refund that rounds to zero is never written as -0.00.",
+      "eventType": "payments.payment.refunded",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e34",
+        "kind": "refund",
+        "amount": -0.004,
+        "accountingAmount": -0.004,
+        "originalPaymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50"
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/2",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "0.00"
+        }
+      },
+      "existingSales": [
+        {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e50",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      ]
+    },
+    {
+      "id": "f6-receipt-number",
+      "requirements": [
+        "F6"
+      ],
+      "description": "A sale of a payment without an invoice carries the receipt number the event brings.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e35",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5,
+        "receiptNumber": "POKL-2027/000457"
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "POKL-2027/000457",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f6-receipt-number-bad-character",
+      "requirements": [
+        "F6"
+      ],
+      "description": "A receipt number outside the mask (a letter with a diacritic) is rejected.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e36",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5,
+        "receiptNumber": "ÚČTENKA-1"
+      },
+      "expect": {
+        "action": "rejected",
+        "reason": "number"
+      }
+    },
+    {
+      "id": "f6-number-too-long",
+      "requirements": [
+        "F6"
+      ],
+      "description": "A number of more than 25 characters is rejected.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e37",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5,
+        "receiptNumber": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      },
+      "expect": {
+        "action": "rejected",
+        "reason": "number"
+      }
+    },
+    {
+      "id": "f6-invoice-number-21-characters",
+      "requirements": [
+        "F6"
+      ],
+      "description": "An invoice number of 21 characters is the longest that fits: with /999 it is 25 characters.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-0000000000000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e38",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-0000000000000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f6-counter-overflow",
+      "requirements": [
+        "F6"
+      ],
+      "description": "A sale that would need n above 999 is rejected.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e39",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "rejected",
+        "reason": "counterOverflow"
+      },
+      "existingSalesRepeat": {
+        "count": 999,
+        "sale": {
+          "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e70",
+          "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01"
+        }
+      }
+    },
+    {
+      "id": "f7-defaults",
+      "requirements": [
+        "F7"
+      ],
+      "description": "Without codes on the payment the taxpayer's defaults are used.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e40",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "211",
+          "id_pokl": "K1",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    },
+    {
+      "id": "f7-codes-of-the-payment",
+      "requirements": [
+        "F7"
+      ],
+      "description": "The location and register codes of the payment win.",
+      "eventType": "payments.payment.received",
+      "data": {
+        "sellerId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02",
+        "invoiceId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01",
+        "invoiceNumber": "2027-000123",
+        "method": "cash",
+        "channel": "inPerson",
+        "paidAt": "2027-01-05T09:30:12Z",
+        "currency": "CZK",
+        "accountingCurrency": "CZK",
+        "recordedAtConfirmation": false,
+        "paymentId": "6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e41",
+        "kind": "payment",
+        "amount": 1210.5,
+        "accountingAmount": 1210.5,
+        "locationCode": "312",
+        "registerCode": "POKLADNA 2"
+      },
+      "expect": {
+        "action": "sale",
+        "six": {
+          "eic_popl": "CZ99999990",
+          "id_jednotky": "312",
+          "id_pokl": "POKLADNA 2",
+          "porad_cis": "2027-000123/1",
+          "dat_trzby": "2027-01-05T10:30:12+01:00",
+          "celk_trzba": "1210.50"
+        }
+      }
+    }
+  ]
+}
