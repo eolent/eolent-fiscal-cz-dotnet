@@ -56,6 +56,22 @@ public sealed class Taxpayer : ITenantScoped, IVersioned
     /// <summary>The point of sale a sale uses when its payment names none (F7).</summary>
     public string? DefaultPointOfSale { get; set; }
 
+    /// <summary>The certificate (a PKCS#12 file), protected as a secret of this record (C3, ADR 0026). Never returned, never recorded; null until one is set.</summary>
+    public string? CertificateProtected { get; set; }
+
+    /// <summary>The certificate's password, protected as a secret of this record (C3). Never returned, never recorded.</summary>
+    public string? CertificatePasswordProtected { get; set; }
+
+    /// <summary>When the certificate was set.</summary>
+    public DateTimeOffset? CertificateSetAt { get; set; }
+
+    /// <summary>When the certificate stops being valid (UTC). It is public data of the certificate, kept so that the expiry job needs no secret.</summary>
+    public DateTimeOffset? CertificateNotAfter { get; set; }
+
+    /// <summary>The smallest threshold (30 or 7 days) an expiry alert was already published for, so each is published once per certificate (C4). Cleared when the certificate is replaced.</summary>
+    [AuditIgnore]
+    public int? ExpiryAlertDays { get; set; }
+
     /// <summary>When the row was created.</summary>
     public DateTimeOffset CreatedAt { get; set; }
 

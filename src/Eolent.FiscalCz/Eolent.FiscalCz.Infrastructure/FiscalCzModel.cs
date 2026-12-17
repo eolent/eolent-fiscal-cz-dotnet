@@ -25,12 +25,40 @@ public sealed class FiscalCzModel : IModuleModel
             taxpayer.Property(static t => t.AuthorisingEic).HasMaxLength(20);
             taxpayer.Property(static t => t.DefaultUnit).HasMaxLength(9);
             taxpayer.Property(static t => t.DefaultPointOfSale).HasMaxLength(20);
+
+            // C3: the protected text of a PKCS#12 file is longer than a text column of the usual size.
+            taxpayer.Property(static t => t.CertificateProtected);
+            taxpayer.Property(static t => t.CertificatePasswordProtected).HasMaxLength(2000);
+            taxpayer.HasIndex(static t => new { t.TenantId, t.CertificateNotAfter });
             taxpayer.HasAlternateKey(static t => new { t.TenantId, t.Id });
             taxpayer.HasIndex(static t => new { t.TenantId, t.SellerId, t.Environment }).IsUnique().HasDatabaseName("ux_fiscalcz_taxpayer_seller_environment");
 
             // F1: at most one enabled taxpayer per seller, so a payment never has two to choose from.
             taxpayer.HasIndex(static t => new { t.TenantId, t.SellerId, t.EnabledMarker }).IsUnique().HasDatabaseName("ux_fiscalcz_taxpayer_enabled");
             taxpayer.ToTable(static table => table.HasCheckConstraint("ck_fiscalcz_taxpayer_environment", "\"Environment\" IN ('playground', 'production')"));
+        });
+
+        modelBuilder.Entity<RegistrationUnit>(unit =>
+        {
+            unit.ToTable("fiscalcz_unit");
+            unit.HasKey(static u => u.Id);
+            unit.Property(static u => u.Id).ValueGeneratedNever();
+            unit.Property(static u => u.Name).HasMaxLength(200).IsRequired();
+            unit.HasAlternateKey(static u => new { u.TenantId, u.Id });
+            unit.HasOne<Taxpayer>().WithMany().HasForeignKey(static u => new { u.TenantId, u.TaxpayerId }).HasPrincipalKey(static t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.NoAction);
+            unit.HasIndex(static u => new { u.TenantId, u.TaxpayerId, u.IdJednotky }).IsUnique().HasDatabaseName("ux_fiscalcz_unit_number");
+            unit.ToTable(static table => table.HasCheckConstraint("ck_fiscalcz_unit_number", "\"IdJednotky\" BETWEEN 1 AND 999999999"));
+        });
+
+        modelBuilder.Entity<PointOfSale>(point =>
+        {
+            point.ToTable("fiscalcz_point_of_sale");
+            point.HasKey(static p => p.Id);
+            point.Property(static p => p.Id).ValueGeneratedNever();
+            point.Property(static p => p.IdPokl).HasMaxLength(20).IsRequired();
+            point.Property(static p => p.Name).HasMaxLength(200);
+            point.HasOne<RegistrationUnit>().WithMany().HasForeignKey(static p => new { p.TenantId, p.UnitId }).HasPrincipalKey(static u => new { u.TenantId, u.Id }).OnDelete(DeleteBehavior.NoAction);
+            point.HasIndex(static p => new { p.TenantId, p.UnitId, p.IdPokl }).IsUnique().HasDatabaseName("ux_fiscalcz_point_of_sale_code");
         });
 
         modelBuilder.Entity<RegisteredSale>(sale =>
@@ -113,6 +141,37 @@ public sealed class EfTaxpayerStore : ITaxpayerStore
     {
         ArgumentNullException.ThrowIfNull(taxpayer);
         _context.Set<Taxpayer>().Add(taxpayer);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Taxpayer>> ExpiringAsync(DateTimeOffset horizon, int limit, CancellationToken cancellationToken)
+        => await _context.Set<Taxpayer>().Where(t => t.Enabled && t.CertificateNotAfter != null && t.CertificateNotAfter <= horizon)
+            .OrderBy(static t => t.CertificateNotAfter).ThenBy(static t => t.Id).Take(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public Task<RegistrationUnit?> FindUnitAsync(Guid taxpayerId, int idJednotky, CancellationToken cancellationToken)
+        => _context.Set<RegistrationUnit>().SingleOrDefaultAsync(u => u.TaxpayerId == taxpayerId && u.IdJednotky == idJednotky, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RegistrationUnit?> GetUnitAsync(Guid unitId, CancellationToken cancellationToken)
+        => _context.Set<RegistrationUnit>().SingleOrDefaultAsync(u => u.Id == unitId, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<PointOfSale?> FindPointAsync(Guid unitId, string idPokl, CancellationToken cancellationToken)
+        => _context.Set<PointOfSale>().SingleOrDefaultAsync(p => p.UnitId == unitId && p.IdPokl == idPokl, cancellationToken);
+
+    /// <inheritdoc />
+    public void Add(RegistrationUnit unit)
+    {
+        ArgumentNullException.ThrowIfNull(unit);
+        _context.Set<RegistrationUnit>().Add(unit);
+    }
+
+    /// <inheritdoc />
+    public void Add(PointOfSale point)
+    {
+        ArgumentNullException.ThrowIfNull(point);
+        _context.Set<PointOfSale>().Add(point);
     }
 }
 

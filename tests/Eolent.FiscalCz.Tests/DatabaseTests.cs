@@ -228,6 +228,57 @@ public abstract class FiscalCzDataContract
     }
 
     [Fact]
+    [Trait("requirement", "C2")]
+    public async Task A_unit_number_is_unique_per_taxpayer_and_a_point_of_sale_code_per_unit()
+    {
+        var database = Guid.NewGuid().ToString();
+        await using var context = Open(database);
+        using var tenant = AmbientTenantContext.Use(TenantA);
+        var taxpayer = await SaveTaxpayerAsync(context);
+        var unit = new RegistrationUnit { Id = Guid.CreateVersion7(), TaxpayerId = taxpayer, IdJednotky = 211, Name = "Shop", CreatedAt = At, UpdatedAt = At };
+        context.Add(unit);
+        context.Add(new PointOfSale { Id = Guid.CreateVersion7(), UnitId = unit.Id, IdPokl = "K1", CreatedAt = At, UpdatedAt = At });
+        await context.SaveChangesAsync();
+
+        context.Add(new RegistrationUnit { Id = Guid.CreateVersion7(), TaxpayerId = taxpayer, IdJednotky = 211, Name = "Again", CreatedAt = At, UpdatedAt = At });
+        await Rejects.SaveAsync(() => context.SaveChangesAsync());
+        context.ChangeTracker.Clear();
+
+        context.Add(new PointOfSale { Id = Guid.CreateVersion7(), UnitId = unit.Id, IdPokl = "K1", CreatedAt = At, UpdatedAt = At });
+        await Rejects.SaveAsync(() => context.SaveChangesAsync());
+        context.ChangeTracker.Clear();
+
+        context.Add(new RegistrationUnit { Id = Guid.CreateVersion7(), TaxpayerId = taxpayer, IdJednotky = 0, Name = "Zero", CreatedAt = At, UpdatedAt = At });
+        await Rejects.SaveAsync(() => context.SaveChangesAsync());
+    }
+
+    [Fact]
+    [Trait("requirement", "C3")]
+    public async Task The_protected_certificate_is_stored_whole_and_the_expiry_query_finds_enabled_taxpayers_only()
+    {
+        var database = Guid.NewGuid().ToString();
+        await using var context = Open(database);
+        using var tenant = AmbientTenantContext.Use(TenantA);
+        var soon = NewTaxpayer();
+        soon.CertificateProtected = new string('x', 6000);
+        soon.CertificatePasswordProtected = "protected-password";
+        soon.CertificateNotAfter = At.AddDays(10);
+        var later = NewTaxpayer(FiscalEnvironments.Production, enabled: false);
+        later.CertificateNotAfter = At.AddDays(5);
+        context.Add(soon);
+        context.Add(later);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var found = await new EfTaxpayerStore(context).ExpiringAsync(At.AddDays(30), 10, CancellationToken.None);
+
+        var one = Assert.Single(found);
+        Assert.Equal(soon.Id, one.Id);
+        Assert.Equal(6000, one.CertificateProtected!.Length);
+        Assert.Empty(await new EfTaxpayerStore(context).ExpiringAsync(At.AddDays(5), 10, CancellationToken.None));
+    }
+
+    [Fact]
     [Trait("requirement", "T1")]
     public async Task An_attempt_has_its_own_number_and_its_own_uuid()
     {

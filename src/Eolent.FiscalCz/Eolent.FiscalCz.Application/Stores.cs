@@ -14,6 +14,24 @@ public interface ITaxpayerStore
 
     /// <summary>Adds a taxpayer.</summary>
     void Add(Taxpayer taxpayer);
+
+    /// <summary>The taxpayers whose certificate stops being valid at or before <paramref name="horizon"/> (the expiry job, C4), soonest first.</summary>
+    Task<IReadOnlyList<Taxpayer>> ExpiringAsync(DateTimeOffset horizon, int limit, CancellationToken cancellationToken);
+
+    /// <summary>The registration unit of a taxpayer with this number, if there is one.</summary>
+    Task<RegistrationUnit?> FindUnitAsync(Guid taxpayerId, int idJednotky, CancellationToken cancellationToken);
+
+    /// <summary>One registration unit.</summary>
+    Task<RegistrationUnit?> GetUnitAsync(Guid unitId, CancellationToken cancellationToken);
+
+    /// <summary>The point of sale of a unit with this code, if there is one.</summary>
+    Task<PointOfSale?> FindPointAsync(Guid unitId, string idPokl, CancellationToken cancellationToken);
+
+    /// <summary>Adds a registration unit.</summary>
+    void Add(RegistrationUnit unit);
+
+    /// <summary>Adds a point of sale.</summary>
+    void Add(PointOfSale point);
 }
 
 /// <summary>The sales of the current tenant.</summary>

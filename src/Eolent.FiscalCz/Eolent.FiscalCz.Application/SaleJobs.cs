@@ -12,6 +12,9 @@ public static class FiscalCzJobs
 
     /// <summary>Publishes the overdue alerts (T10).</summary>
     public const string CheckOverdueSales = "FiscalCz.Sales.CheckOverdue";
+
+    /// <summary>Publishes the certificate expiry alerts (C4).</summary>
+    public const string CheckCertificates = "FiscalCz.Certificates.CheckExpiry";
 }
 
 /// <summary>The configuration of the sender, from the deployment (hub ADR 0030).</summary>
