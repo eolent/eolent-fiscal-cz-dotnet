@@ -127,3 +127,70 @@ public sealed class EetSaleTransport : ISaleTransport
     private static AttemptResult Waiting(string code)
         => new(new AnswerOutcome(AnswerOutcomeKind.Transient, null, false, false, null, []), null, null, [new LocalCheckProblem(code, "The sale waits: " + code + " is not set up.")]);
 }
+
+/// <summary>What a connection test found (PRD A4).</summary>
+/// <param name="Result"><c>works</c> (the authority answered the verification as a pass), <c>reportsError</c> (it answered with an error code), <c>noAnswer</c> (no usable answer), or <c>notReady</c> (a local check or a missing setting stopped the call).</param>
+/// <param name="ErrorCode">The authority's error code for <c>reportsError</c>.</param>
+/// <param name="Warnings">The warning codes that came with the answer.</param>
+/// <param name="Problems">The codes of what stopped the call, for <c>notReady</c>; never a value of a secret.</param>
+public sealed record ConnectionTestOutcome(string Result, int? ErrorCode, IReadOnlyList<int> Warnings, IReadOnlyList<string> Problems)
+{
+    /// <summary>The result of a passed test.</summary>
+    public const string Works = "works";
+
+    /// <summary>Whether the authority answered the verification as a pass.</summary>
+    public bool Passed => Result == Works;
+}
+
+/// <summary>Sends a verification-mode message for a taxpayer (PRD C1, A4). It registers nothing and stores nothing.</summary>
+public interface IConnectionProbe
+{
+    /// <summary>Tests the taxpayer's certificate and environment against the authority.</summary>
+    Task<ConnectionTestOutcome> TestAsync(Taxpayer taxpayer, DateTimeOffset now, CancellationToken cancellationToken);
+}
+
+/// <summary>The real probe, over the same client pool and certificates as the sender. The test value is fixed and obviously a test: the taxpayer's unit and point of sale (or 1 and TEST), the number <c>TEST/1</c>, and an amount of zero.</summary>
+public sealed class EetConnectionProbe : IConnectionProbe
+{
+    private readonly EetClientPool _pool;
+    private readonly TaxpayerCertificates _certificates;
+
+    /// <summary>Creates the probe.</summary>
+    public EetConnectionProbe(EetClientPool pool, TaxpayerCertificates certificates)
+    {
+        ArgumentNullException.ThrowIfNull(pool);
+        ArgumentNullException.ThrowIfNull(certificates);
+        _pool = pool;
+        _certificates = certificates;
+    }
+
+    /// <inheritdoc />
+    public async Task<ConnectionTestOutcome> TestAsync(Taxpayer taxpayer, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(taxpayer);
+        if (_pool.Get(taxpayer.Environment, taxpayer.ResponseTimeLimitSeconds) is not { } connection)
+        {
+            return NotReady("environment");
+        }
+
+        using var certificate = _certificates.Load(taxpayer);
+        if (certificate is null)
+        {
+            return NotReady("certificate");
+        }
+
+        var unit = int.TryParse(taxpayer.DefaultUnit, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : 1;
+        var values = new SaleValues(taxpayer.EicPopl, unit, taxpayer.DefaultPointOfSale ?? "TEST", "TEST/1", SaleDerivation.SoldAt(now), 0m);
+        var environment = taxpayer.Environment == FiscalEnvironments.Production ? EetEnvironment.Production : EetEnvironment.Playground;
+        var result = await new AttemptSender(connection.Client, connection.Trust, environment).VerifyAsync(values, Guid.NewGuid().ToString(), certificate, now, cancellationToken).ConfigureAwait(false);
+        return result.Outcome.Kind switch
+        {
+            AnswerOutcomeKind.ConnectionWorks => new ConnectionTestOutcome(ConnectionTestOutcome.Works, null, result.Outcome.Warnings, []),
+            AnswerOutcomeKind.ReportsError => new ConnectionTestOutcome("reportsError", result.Outcome.ErrorCode, result.Outcome.Warnings, []),
+            _ when result.LocalProblems.Count > 0 => new ConnectionTestOutcome("notReady", null, [], [.. result.LocalProblems.Select(static p => p.Code)]),
+            _ => new ConnectionTestOutcome("noAnswer", null, [], []),
+        };
+    }
+
+    private static ConnectionTestOutcome NotReady(string code) => new("notReady", null, [], [code]);
+}

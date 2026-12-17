@@ -305,4 +305,112 @@ public sealed class SettingsTests
         Assert.Equal("certificate", second.LocalProblems.Single().Code);
         File.Delete(root);
     }
+
+    private sealed class FakeProbe(ConnectionTestOutcome outcome) : IConnectionProbe
+    {
+        public int Calls { get; private set; }
+
+        public Task<ConnectionTestOutcome> TestAsync(Taxpayer taxpayer, DateTimeOffset now, CancellationToken cancellationToken)
+        {
+            Calls++;
+            return Task.FromResult(outcome);
+        }
+    }
+
+    private static TaxpayerSettingsService WithProbe(Fixture f, FakeProbe probe) => new(f.Store, f.Certificates, f.Unit, new Ids(), f.Clock, probe);
+
+    [Fact]
+    [Trait("requirement", "C1")]
+    public async Task A_taxpayer_is_enabled_only_when_the_verification_send_passes()
+    {
+        var f = Create();
+        var taxpayer = await CreateTaxpayer(f);
+        await f.Service.SetCertificateAsync(taxpayer.Id, ValidCertificate(), Password, CancellationToken.None);
+
+        var failing = new FakeProbe(new ConnectionTestOutcome("reportsError", 5, [], []));
+        var refused = await WithProbe(f, failing).EnableAsync(taxpayer.Id, CancellationToken.None);
+        Assert.Equal((SettingsStatus.Invalid, 1), (refused.Status, failing.Calls));
+        Assert.Equal(["connection.reportsError"], refused.Problems);
+        Assert.False(taxpayer.Enabled);
+
+        var passing = new FakeProbe(new ConnectionTestOutcome(ConnectionTestOutcome.Works, null, [], []));
+        var enabled = await WithProbe(f, passing).EnableAsync(taxpayer.Id, CancellationToken.None);
+        Assert.Equal((SettingsStatus.Ok, 1), (enabled.Status, passing.Calls));
+        Assert.True(taxpayer.Enabled);
+    }
+
+    [Fact]
+    [Trait("requirement", "A4")]
+    public async Task The_connection_test_changes_nothing_and_says_what_the_authority_answered()
+    {
+        var f = Create();
+        var taxpayer = await CreateTaxpayer(f);
+        var probe = new FakeProbe(new ConnectionTestOutcome("reportsError", 3, [1], []));
+
+        var result = await WithProbe(f, probe).TestConnectionAsync(taxpayer.Id, CancellationToken.None);
+
+        Assert.Equal(SettingsStatus.Ok, result.Status);
+        Assert.Equal(("reportsError", 3), (result.Value!.Result, result.Value.ErrorCode));
+        Assert.Equal(0, f.Unit.Commits - 1);
+        Assert.False(taxpayer.Enabled);
+        Assert.Equal(SettingsStatus.NotFound, (await WithProbe(f, probe).TestConnectionAsync(Guid.NewGuid(), CancellationToken.None)).Status);
+        Assert.Equal("notReady", (await f.Service.TestConnectionAsync(taxpayer.Id, CancellationToken.None)).Value!.Result);
+    }
+
+    [Fact]
+    [Trait("requirement", "A4")]
+    public async Task A_change_touches_only_the_values_it_names_and_checks_them()
+    {
+        var f = Create();
+        var taxpayer = await CreateTaxpayer(f);
+        taxpayer.DefaultUnit = "11";
+
+        var changed = await f.Service.UpdateAsync(taxpayer.Id, new TaxpayerChanges(MultiTaxpayer: true, ResponseTimeLimitSeconds: 8, HasDefaultPointOfSale: true, DefaultPointOfSale: "K1"), CancellationToken.None);
+
+        Assert.Equal(SettingsStatus.Ok, changed.Status);
+        Assert.Equal((true, 8, "11", "K1", Eic, FiscalEnvironments.Playground), (taxpayer.MultiTaxpayer, taxpayer.ResponseTimeLimitSeconds, taxpayer.DefaultUnit, taxpayer.DefaultPointOfSale, taxpayer.EicPopl, taxpayer.Environment));
+        var cleared = await f.Service.UpdateAsync(taxpayer.Id, new TaxpayerChanges(HasDefaultUnit: true, DefaultUnit: null), CancellationToken.None);
+        Assert.Equal((SettingsStatus.Ok, null), (cleared.Status, taxpayer.DefaultUnit));
+        var bad = await f.Service.UpdateAsync(taxpayer.Id, new TaxpayerChanges(HasAuthorisingEic: true, AuthorisingEic: "x", ResponseTimeLimitSeconds: 1, HasDefaultUnit: true, DefaultUnit: "0", HasDefaultPointOfSale: true, DefaultPointOfSale: "!"), CancellationToken.None);
+        Assert.Equal(SettingsStatus.Invalid, bad.Status);
+        Assert.Equal(["eic_poverujiciho", "responseTimeLimitSeconds", "defaultUnit", "defaultPointOfSale"], bad.Problems);
+        Assert.Equal(SettingsStatus.NotFound, (await f.Service.UpdateAsync(Guid.NewGuid(), new TaxpayerChanges(), CancellationToken.None)).Status);
+    }
+
+    [Fact]
+    [Trait("requirement", "A4")]
+    public async Task A_unit_and_a_point_of_sale_can_be_renamed_but_never_renumbered()
+    {
+        var f = Create();
+        var taxpayer = await CreateTaxpayer(f);
+        var unit = (await f.Service.AddUnitAsync(taxpayer.Id, 11, "Shop", CancellationToken.None)).Value!;
+        var point = (await f.Service.AddPointOfSaleAsync(unit.Id, "K1", null, CancellationToken.None)).Value!;
+
+        var renamed = await f.Service.RenameUnitAsync(unit.Id, " Main shop ", CancellationToken.None);
+        var named = await f.Service.RenamePointOfSaleAsync(point.Id, "Till 1", CancellationToken.None);
+        Assert.Equal(("Till 1", "K1"), (named.Value!.Name, named.Value.IdPokl));
+        var unnamed = await f.Service.RenamePointOfSaleAsync(point.Id, " ", CancellationToken.None);
+
+        Assert.Equal(("Main shop", 11), (renamed.Value!.Name, renamed.Value.IdJednotky));
+        Assert.Null(unnamed.Value!.Name);
+        Assert.Equal(SettingsStatus.Invalid, (await f.Service.RenameUnitAsync(unit.Id, " ", CancellationToken.None)).Status);
+        Assert.Equal(SettingsStatus.NotFound, (await f.Service.RenameUnitAsync(Guid.NewGuid(), "x", CancellationToken.None)).Status);
+        Assert.Equal(SettingsStatus.NotFound, (await f.Service.RenamePointOfSaleAsync(Guid.NewGuid(), "x", CancellationToken.None)).Status);
+    }
+
+    [Fact]
+    [Trait("requirement", "C3")]
+    public async Task The_taxpayer_response_shows_whether_a_certificate_is_set_and_never_the_certificate_or_its_password()
+    {
+        var f = Create();
+        var taxpayer = await CreateTaxpayer(f);
+        await f.Service.SetCertificateAsync(taxpayer.Id, ValidCertificate(), Password, CancellationToken.None);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(Eolent.FiscalCz.Api.SettingsApi.Show(taxpayer), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+
+        Assert.Contains("\"certificateIsSet\":true", json, StringComparison.Ordinal);
+        Assert.DoesNotContain(taxpayer.CertificateProtected!, json, StringComparison.Ordinal);
+        Assert.DoesNotContain(taxpayer.CertificatePasswordProtected!, json, StringComparison.Ordinal);
+        Assert.DoesNotContain("rotected", json, StringComparison.Ordinal);
+    }
 }

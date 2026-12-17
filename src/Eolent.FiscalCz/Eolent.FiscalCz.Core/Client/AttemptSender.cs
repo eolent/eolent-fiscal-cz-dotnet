@@ -58,4 +58,35 @@ public sealed class AttemptSender
             : new AnswerOutcome(AnswerOutcomeKind.Transient, null, false, false, null, []);
         return new AttemptResult(outcome, request, call, []);
     }
+
+    /// <summary>Sends a verification-mode message (PRD C1, A4): the authority checks the message and the certificate and answers without registering anything. <paramref name="sale"/> is a test value, never a stored sale. The same local checks run first, so a wrong certificate is reported without a call.</summary>
+    public async Task<AttemptResult> VerifyAsync(SaleValues sale, string uuidZpravy, X509Certificate2 taxpayerCertificate, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sale);
+        ArgumentNullException.ThrowIfNull(uuidZpravy);
+        ArgumentNullException.ThrowIfNull(taxpayerCertificate);
+        var problems = LocalChecks.Sale(sale).ToList();
+        if (TaxpayerCertificateCheck.Check(taxpayerCertificate, sale.EicPopl, now) is { } certificateProblem)
+        {
+            problems.Add(new LocalCheckProblem("certificate", certificateProblem == "expired" ? "The taxpayer's certificate has expired." : "The certificate's common name is not the taxpayer's EIC."));
+        }
+
+        SignedRequest? request = null;
+        if (problems.Count == 0)
+        {
+            request = EetRequestSigner.Sign(EetRequestSigner.BodyXml(new AttemptHeader(uuidZpravy, now, true, Overeni: true), sale), taxpayerCertificate);
+            problems.AddRange(LocalChecks.Envelope(request.Envelope));
+        }
+
+        if (problems.Count > 0)
+        {
+            return new AttemptResult(new AnswerOutcome(AnswerOutcomeKind.Rejected, null, false, false, null, [], LocalCheck: true), request, null, problems);
+        }
+
+        var call = await _client.SendAsync(request!.Envelope, cancellationToken).ConfigureAwait(false);
+        var outcome = call.Status == CallStatus.Answered
+            ? AnswerClassifier.Verification(call.Body!, uuidZpravy)
+            : new AnswerOutcome(AnswerOutcomeKind.Transient, null, false, false, null, []);
+        return new AttemptResult(outcome, request, call, []);
+    }
 }

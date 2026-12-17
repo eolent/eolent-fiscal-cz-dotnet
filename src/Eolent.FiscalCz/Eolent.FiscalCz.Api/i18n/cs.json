@@ -10,5 +10,9 @@
   "FiscalCz.Sale.TaxpayerNotEnabled.Title": "Poplatník není povolen",
   "FiscalCz.Sale.Duplicate.Title": "Tržba už existuje",
   "FiscalCz.Sale.NotRejected.Title": "Tržba není odmítnutá",
-  "FiscalCz.Sale.NotResendable.Title": "Tržbu nelze odeslat znovu"
+  "FiscalCz.Sale.NotResendable.Title": "Tržbu nelze odeslat znovu",
+  "FiscalCz.Settings.Invalid.Detail": "Hodnota není přijatelná: viz pole a důvod.",
+  "FiscalCz.Settings.Invalid.Title": "Nastavení není platné",
+  "FiscalCz.Settings.Conflict.Detail": "Totéž už existuje, jiný poplatník prodávajícího je povolen, nebo se mezitím změnilo.",
+  "FiscalCz.Settings.Conflict.Title": "Nastavení je v konfliktu"
 }

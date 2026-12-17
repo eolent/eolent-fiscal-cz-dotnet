@@ -23,6 +23,25 @@ public class ClientTests
         return (await sender.SendAsync(Sale, plan, taxpayer, Now), authority);
     }
 
+    [Theory]
+    [InlineData("err0", AnswerOutcomeKind.ConnectionWorks)]
+    [InlineData("err4", AnswerOutcomeKind.ReportsError)]
+    [InlineData("http503", AnswerOutcomeKind.Transient)]
+    public async Task A_verification_send_is_marked_overeni_and_its_answer_is_read_as_a_connection_test(string answer, AnswerOutcomeKind expected)
+    {
+        using var authority = await HubFakeAuthority.StartAsync(0);
+        await authority.ScriptAsync(answer);
+        using var client = new EetClient(Options(authority.Endpoint));
+        using var taxpayer = HubFiles.CertWithKey("taxpayer");
+
+        var result = await new AttemptSender(client, AnswerFixtures.Trust(), EetEnvironment.Production).VerifyAsync(Sale, Guid.NewGuid().ToString(), taxpayer, Now);
+
+        Assert.Equal(expected, result.Outcome.Kind);
+        var recorded = (await authority.RequestsAsync()).EnumerateArray().Single();
+        Assert.Equal("true", recorded.GetProperty("header").GetProperty("overeni").GetString());
+        Assert.True(recorded.GetProperty("signatureValid").GetBoolean());
+    }
+
     [Fact]
     public async Task A_sale_is_acknowledged_by_the_hub_fake_authority()
     {

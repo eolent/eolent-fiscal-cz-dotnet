@@ -27,6 +27,18 @@ public interface ITaxpayerStore
     /// <summary>The point of sale of a unit with this code, if there is one.</summary>
     Task<PointOfSale?> FindPointAsync(Guid unitId, string idPokl, CancellationToken cancellationToken);
 
+    /// <summary>The taxpayers, oldest first, optionally of one seller. They are few, so the API pages them in memory.</summary>
+    Task<IReadOnlyList<Taxpayer>> ListAsync(Guid? sellerId, CancellationToken cancellationToken);
+
+    /// <summary>The registration units, oldest first, optionally of one taxpayer.</summary>
+    Task<IReadOnlyList<RegistrationUnit>> ListUnitsAsync(Guid? taxpayerId, CancellationToken cancellationToken);
+
+    /// <summary>The points of sale, oldest first, optionally of one unit.</summary>
+    Task<IReadOnlyList<PointOfSale>> ListPointsAsync(Guid? unitId, CancellationToken cancellationToken);
+
+    /// <summary>One point of sale.</summary>
+    Task<PointOfSale?> GetPointAsync(Guid pointId, CancellationToken cancellationToken);
+
     /// <summary>Adds a registration unit.</summary>
     void Add(RegistrationUnit unit);
 
