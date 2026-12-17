@@ -1,6 +1,7 @@
 using Eolent.FiscalCz.Application;
 using Eolent.FiscalCz.Application.Settings;
 using Eolent.FiscalCz.Infrastructure;
+using Eolent.Kernel.AspNetCore;
 using Eolent.Kernel.Data;
 using Eolent.Kernel.Jobs;
 using Eolent.Kernel.Modules;
@@ -24,6 +25,7 @@ public sealed class FiscalCzModule : EolentModule
         services.TryAddScoped<ITaxpayerStore, EfTaxpayerStore>();
         services.TryAddScoped<ISaleStore, EfSaleStore>();
         services.TryAddScoped<SaleIntakeService>();
+        services.TryAddSingleton<IIncomingWebhookRegistrations, PaymentsWebhookRegistrations>();
         services.AddEolentSecretColumn(FiscalCzSecretColumns.Certificate);
         services.AddEolentSecretColumn(FiscalCzSecretColumns.CertificatePassword);
         services.AddOptions<AuthorityOptions>().BindConfiguration("FiscalCz:Authority");
