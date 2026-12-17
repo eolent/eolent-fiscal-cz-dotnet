@@ -16,6 +16,23 @@ scripts/sync-hub.sh                        copies the hub's material and records
 
 The module layer projects live at `src/Eolent.FiscalCz/<Project>/`, as the globs of the hub's standards rules expect.
 
+## The module on the kernel (E5)
+
+The module is the five layer projects and the package `Eolent.FiscalCz`, built on the released `Eolent.Kernel*` packages; the kernel-independent rules stay in `Eolent.FiscalCz.Core`.
+
+- `Domain`: `Taxpayer`, `RegisteredSale` (the sale outbox) and `SaleAttempt` (the signed request and the answer of each attempt, O4).
+- `Application`: the stores and `SaleIntakeService`, the one place the webhook and the reconciliation job turn a payment record into a stored sale (F1 to F7, O1 to O3).
+- `Infrastructure`: `FiscalCzModel` (the tables and the indexes that enforce O2, O3, F1, F6 and T1) and the EF stores.
+- `Contracts`: the events the module publishes.
+- `Api`: `FiscalCzModule`, the manifest `module.json` (an embedded resource) and the endpoint groups.
+
+Things worth knowing:
+
+- The six values that identify a sale are unique per tenant and environment in the database (`ux_fiscalcz_sale_six_values`), a payment id creates at most one sale (`ux_fiscalcz_sale_payment`), and the counter `n` of an invoice is unique (`ux_fiscalcz_sale_invoice_counter`), so two events of one invoice that read the same count cannot both be saved. The loser of that race gets a unique violation and the caller repeats.
+- `dat_trzby` is stored as a UTC instant, because PostgreSQL keeps no offset; `SaleDerivation.SoldAt` writes it in Europe/Prague with its offset when the message is built.
+- A record the rules reject (F5 without a CZK accounting amount, F6 number) is kept as a `rejected` sale with its reason and no six values; it holds nulls in the unique indexes, so it neither counts for the invoice's counter nor blocks anything.
+- The data contract (`tests/Eolent.FiscalCz.Tests/DatabaseTests.cs`) runs on PostgreSQL and SQL Server through the kernel's test packages (Docker); the traits `Category=Database` and `Database=<name>` select it, and the CI job `data` runs it.
+
 ## Rules
 
 1. Warnings are errors. Run `dotnet format` before pushing (the CI job `format` checks it).

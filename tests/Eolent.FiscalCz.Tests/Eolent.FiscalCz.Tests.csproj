@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.FiscalCz.ModuleTests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <!-- The kernel's test-only packages: a real PostgreSQL and SQL Server in Docker for the data contract. -->
+    <PackageReference Include="Eolent.Kernel.Testing" />
+    <PackageReference Include="Eolent.Kernel.Testing.Data.PostgreSql" />
+    <PackageReference Include="Eolent.Kernel.Testing.Data.SqlServer" />
+    <PackageReference Include="Eolent.Architecture" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Eolent.FiscalCz\Eolent.FiscalCz\Eolent.FiscalCz.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(PkgEolent_Architecture)/build/layer-rules/**/BannedSymbols.txt" Link="layer-rules/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

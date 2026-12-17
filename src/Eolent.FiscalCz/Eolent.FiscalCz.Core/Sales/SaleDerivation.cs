@@ -61,6 +61,7 @@ public static class SaleDerivation
 
         // F6: the number of the sale.
         string? number;
+        int? counter = null;
         if (!string.IsNullOrEmpty(record.InvoiceNumber))
         {
             var n = existingSales.Count(s => s.InvoiceId == record.InvoiceId) + 1;
@@ -69,6 +70,7 @@ public static class SaleDerivation
                 return Derivation.Rejected("counterOverflow");
             }
 
+            counter = n;
             number = string.Create(CultureInfo.InvariantCulture, $"{record.InvoiceNumber}/{n}");
         }
         else
@@ -88,7 +90,7 @@ public static class SaleDerivation
         }
 
         var sale = new SaleValues(taxpayer.Eic, unit, record.RegisterCode ?? taxpayer.DefaultPointOfSale, number, SoldAt(record.PaidAt), celkTrzba.Value);
-        return new Derivation(DerivationAction.Sale, null, sale);
+        return new Derivation(DerivationAction.Sale, null, sale, counter);
     }
 
     /// <summary>F4: the time of the sale in the taxpayer's local time (Europe/Prague) with its offset, cut to the whole second.</summary>

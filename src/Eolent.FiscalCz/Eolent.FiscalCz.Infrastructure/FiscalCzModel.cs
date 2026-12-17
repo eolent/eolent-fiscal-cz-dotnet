@@ -1,0 +1,162 @@
+using Eolent.FiscalCz.Application;
+using Eolent.FiscalCz.Domain;
+using Eolent.FiscalCz.Message;
+using Eolent.FiscalCz.Sales;
+using Eolent.Kernel.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace Eolent.FiscalCz.Infrastructure;
+
+/// <summary>The tables of the module (hub ERD of fiscal-cz). The application's migrations create them from the combined model (modules ship no migrations).</summary>
+public sealed class FiscalCzModel : IModuleModel
+{
+    /// <inheritdoc />
+    public void Configure(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+
+        modelBuilder.Entity<Taxpayer>(taxpayer =>
+        {
+            taxpayer.ToTable("fiscalcz_taxpayer");
+            taxpayer.HasKey(static t => t.Id);
+            taxpayer.Property(static t => t.Id).ValueGeneratedNever();
+            taxpayer.Property(static t => t.EicPopl).HasMaxLength(20).IsRequired();
+            taxpayer.Property(static t => t.Environment).HasMaxLength(20).IsRequired();
+            taxpayer.Property(static t => t.AuthorisingEic).HasMaxLength(20);
+            taxpayer.Property(static t => t.DefaultUnit).HasMaxLength(9);
+            taxpayer.Property(static t => t.DefaultPointOfSale).HasMaxLength(20);
+            taxpayer.HasAlternateKey(static t => new { t.TenantId, t.Id });
+            taxpayer.HasIndex(static t => new { t.TenantId, t.SellerId, t.Environment }).IsUnique().HasDatabaseName("ux_fiscalcz_taxpayer_seller_environment");
+
+            // F1: at most one enabled taxpayer per seller, so a payment never has two to choose from.
+            taxpayer.HasIndex(static t => new { t.TenantId, t.SellerId, t.EnabledMarker }).IsUnique().HasDatabaseName("ux_fiscalcz_taxpayer_enabled");
+            taxpayer.ToTable(static table => table.HasCheckConstraint("ck_fiscalcz_taxpayer_environment", "\"Environment\" IN ('playground', 'production')"));
+        });
+
+        modelBuilder.Entity<RegisteredSale>(sale =>
+        {
+            sale.ToTable("fiscalcz_sale");
+            sale.HasKey(static s => s.Id);
+            sale.Property(static s => s.Id).ValueGeneratedNever();
+            sale.Property(static s => s.Environment).HasMaxLength(20).IsRequired();
+            sale.Property(static s => s.Source).HasMaxLength(20).IsRequired();
+            sale.Property(static s => s.IdempotencyKey).HasMaxLength(255);
+            sale.Property(static s => s.RequestHash).HasMaxLength(64);
+            sale.Property(static s => s.EicPopl).HasMaxLength(20);
+            sale.Property(static s => s.IdPokl).HasMaxLength(PoradCis.MaxLength);
+            sale.Property(static s => s.PoradCis).HasMaxLength(PoradCis.MaxLength);
+            sale.Property(static s => s.CelkTrzba).HasPrecision(11, 2);
+            sale.Property(static s => s.State).HasMaxLength(20).IsRequired();
+            sale.Property(static s => s.RejectionReason).HasMaxLength(100);
+            sale.Property(static s => s.OverdueHoursPublished).HasMaxLength(20);
+            sale.Property(static s => s.Pok).HasMaxLength(100);
+            sale.Property(static s => s.Warnings).HasMaxLength(50);
+            sale.Property(static s => s.LastErrorText).HasMaxLength(2000);
+            sale.Property(static s => s.LastTransactionId).HasMaxLength(255);
+            sale.HasAlternateKey(static s => new { s.TenantId, s.Id });
+            sale.HasOne<Taxpayer>().WithMany().HasForeignKey(static s => new { s.TenantId, s.TaxpayerId }).HasPrincipalKey(static t => new { t.TenantId, t.Id }).OnDelete(DeleteBehavior.NoAction);
+
+            // O2: a payment record creates at most one sale; a direct call is idempotent by its key (A3).
+            sale.HasIndex(static s => new { s.TenantId, s.PaymentId }).IsUnique().HasDatabaseName("ux_fiscalcz_sale_payment");
+            sale.HasIndex(static s => new { s.TenantId, s.IdempotencyKey }).IsUnique().HasDatabaseName("ux_fiscalcz_sale_idempotency");
+
+            // O3: the six values that identify a sale to the authority are unique per tenant and environment. A row rejected before it had them holds nulls and is outside the rule.
+            sale.HasIndex(static s => new { s.TenantId, s.Environment, s.EicPopl, s.IdJednotky, s.IdPokl, s.PoradCis, s.DatTrzby, s.CelkTrzba }).IsUnique().HasDatabaseName("ux_fiscalcz_sale_six_values");
+
+            // F6: the counter of an invoice is unique, so two events of one invoice that read the same count cannot both be saved.
+            sale.HasIndex(static s => new { s.TenantId, s.InvoiceId, s.InvoiceCounter }).IsUnique().HasDatabaseName("ux_fiscalcz_sale_invoice_counter");
+
+            // The sender looks for what is due; the list shows the newest first.
+            sale.HasIndex(static s => new { s.TenantId, s.State, s.NextAttemptAt });
+            sale.HasIndex(static s => new { s.TenantId, s.CreatedAt, s.Id });
+            sale.ToTable(static table => table.HasCheckConstraint("ck_fiscalcz_sale_state", "\"State\" IN ('pending', 'sending', 'retryWait', 'acknowledged', 'rejected')"));
+        });
+
+        modelBuilder.Entity<SaleAttempt>(attempt =>
+        {
+            attempt.ToTable("fiscalcz_sale_attempt");
+            attempt.HasKey(static a => a.Id);
+            attempt.Property(static a => a.Id).ValueGeneratedNever();
+            attempt.Property(static a => a.UuidZpravy).HasMaxLength(36).IsRequired();
+            attempt.Property(static a => a.Outcome).HasMaxLength(30);
+            attempt.Property(static a => a.TransactionId).HasMaxLength(255);
+            attempt.HasOne<RegisteredSale>().WithMany().HasForeignKey(static a => new { a.TenantId, a.SaleId }).HasPrincipalKey(static s => new { s.TenantId, s.Id }).OnDelete(DeleteBehavior.NoAction);
+
+            // T1: every attempt has its own number and its own uuid.
+            attempt.HasIndex(static a => new { a.TenantId, a.SaleId, a.Number }).IsUnique().HasDatabaseName("ux_fiscalcz_sale_attempt_number");
+            attempt.HasIndex(static a => new { a.TenantId, a.UuidZpravy }).IsUnique().HasDatabaseName("ux_fiscalcz_sale_attempt_uuid");
+        });
+    }
+}
+
+/// <summary>The taxpayers of the current tenant, read through the application's context: the tenant filter of the data layer decides what exists.</summary>
+public sealed class EfTaxpayerStore : ITaxpayerStore
+{
+    private readonly EolentDbContext _context;
+
+    /// <summary>Creates the store; it lives as long as the request.</summary>
+    public EfTaxpayerStore(EolentDbContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _context = context;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Taxpayer>> EnabledAsync(CancellationToken cancellationToken)
+        => await _context.Set<Taxpayer>().AsNoTracking().Where(static t => t.Enabled).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public Task<Taxpayer?> GetAsync(Guid id, CancellationToken cancellationToken) => _context.Set<Taxpayer>().SingleOrDefaultAsync(t => t.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public void Add(Taxpayer taxpayer)
+    {
+        ArgumentNullException.ThrowIfNull(taxpayer);
+        _context.Set<Taxpayer>().Add(taxpayer);
+    }
+}
+
+/// <summary>The sales of the current tenant.</summary>
+public sealed class EfSaleStore : ISaleStore
+{
+    private readonly EolentDbContext _context;
+
+    /// <summary>Creates the store; it lives as long as the request.</summary>
+    public EfSaleStore(EolentDbContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _context = context;
+    }
+
+    /// <inheritdoc />
+    public Task<RegisteredSale?> FindByPaymentAsync(Guid paymentId, CancellationToken cancellationToken)
+        => _context.Set<RegisteredSale>().AsNoTracking().SingleOrDefaultAsync(s => s.PaymentId == paymentId, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ExistingSale>> ExistingForAsync(Guid? originalPaymentId, Guid? invoiceId, CancellationToken cancellationToken)
+    {
+        var sales = _context.Set<RegisteredSale>().AsNoTracking().Where(static s => s.PoradCis != null && s.PaymentId != null);
+        var found = await sales
+            .Where(s => (originalPaymentId != null && s.PaymentId == originalPaymentId) || (invoiceId != null && s.InvoiceId == invoiceId))
+            .Select(static s => new { s.PaymentId, s.InvoiceId })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. found.Select(static s => new ExistingSale(s.PaymentId!.Value, s.InvoiceId))];
+    }
+
+    /// <inheritdoc />
+    public Task<RegisteredSale?> GetAsync(Guid id, CancellationToken cancellationToken) => _context.Set<RegisteredSale>().SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public void Add(RegisteredSale sale)
+    {
+        ArgumentNullException.ThrowIfNull(sale);
+        _context.Set<RegisteredSale>().Add(sale);
+    }
+
+    /// <inheritdoc />
+    public void Add(SaleAttempt attempt)
+    {
+        ArgumentNullException.ThrowIfNull(attempt);
+        _context.Set<SaleAttempt>().Add(attempt);
+    }
+}

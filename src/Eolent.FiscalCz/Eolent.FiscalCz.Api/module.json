@@ -1,0 +1,90 @@
+{
+  "manifestVersion": "0.2",
+  "name": "fiscal-cz",
+  "version": "0.1.0-alpha.1",
+  "displayName": "Fiscal CZ (EET 2.0)",
+  "description": "Reports contact payments to the Czech tax authority under EET 2.0: a sale outbox, signed and retried sending, and the settings and certificates it needs.",
+  "permissions": [
+    {
+      "name": "FiscalCz",
+      "displayName": "Fiscal CZ"
+    },
+    {
+      "name": "FiscalCz.Sales",
+      "displayName": "Sales",
+      "parent": "FiscalCz"
+    },
+    {
+      "name": "FiscalCz.Sales.Read",
+      "displayName": "Read sales",
+      "parent": "FiscalCz.Sales"
+    },
+    {
+      "name": "FiscalCz.Sales.Register",
+      "displayName": "Register a sale directly",
+      "parent": "FiscalCz.Sales"
+    },
+    {
+      "name": "FiscalCz.Sales.Resend",
+      "displayName": "Resend a rejected sale",
+      "parent": "FiscalCz.Sales"
+    },
+    {
+      "name": "FiscalCz.Settings",
+      "displayName": "Settings",
+      "parent": "FiscalCz"
+    },
+    {
+      "name": "FiscalCz.Settings.Manage",
+      "displayName": "Manage taxpayers, units, points of sale and certificates",
+      "parent": "FiscalCz.Settings"
+    }
+  ],
+  "entities": [
+    {
+      "name": "Taxpayer",
+      "description": "A seller that registers sales in one environment; its certificate is a secret setting.",
+      "tenancy": "tenantScoped",
+      "auditing": true
+    },
+    {
+      "name": "RegisteredSale",
+      "description": "One entry of the sale outbox.",
+      "tenancy": "tenantScoped",
+      "auditing": true
+    },
+    {
+      "name": "SaleAttempt",
+      "description": "One attempt to send a sale, with the signed request and the answer.",
+      "tenancy": "tenantScoped",
+      "auditing": false
+    }
+  ],
+  "events": [
+    {
+      "name": "fiscal-cz.sale.acknowledged",
+      "direction": "publishes",
+      "entity": "RegisteredSale",
+      "description": "The authority acknowledged a sale."
+    },
+    {
+      "name": "fiscal-cz.sale.rejected",
+      "direction": "publishes",
+      "entity": "RegisteredSale",
+      "description": "A sale was rejected by a local check or by the authority."
+    },
+    {
+      "name": "fiscal-cz.sale.overdue",
+      "direction": "publishes",
+      "entity": "RegisteredSale",
+      "description": "A sale is not acknowledged 12 or 40 hours after its time."
+    },
+    {
+      "name": "fiscal-cz.certificate.expiring",
+      "direction": "publishes",
+      "entity": "Taxpayer",
+      "description": "A taxpayer's certificate expires in 30 or 7 days."
+    }
+  ],
+  "operations": []
+}
