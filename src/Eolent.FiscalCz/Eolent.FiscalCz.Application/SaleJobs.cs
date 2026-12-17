@@ -13,6 +13,9 @@ public static class FiscalCzJobs
     /// <summary>Publishes the overdue alerts (T10).</summary>
     public const string CheckOverdueSales = "FiscalCz.Sales.CheckOverdue";
 
+    /// <summary>Lists the Payments API's records and creates the missing sales (PRD I2).</summary>
+    public const string ReconcilePayments = "FiscalCz.Payments.Reconcile";
+
     /// <summary>Publishes the certificate expiry alerts (C4).</summary>
     public const string CheckCertificates = "FiscalCz.Certificates.CheckExpiry";
 }
