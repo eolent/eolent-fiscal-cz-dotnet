@@ -40,6 +40,22 @@
       "parent": "FiscalCz.Settings"
     }
   ],
+  "settings": [
+    {
+      "name": "FiscalCz.Payments.WebhookSecret",
+      "displayName": "Signing secret of the Payments webhook",
+      "description": "The secret of the webhook subscription that delivers the payment events of this tenant to the sidecar (Standard Webhooks, whsec_...). Write-only.",
+      "valueType": "secret",
+      "scope": "tenant"
+    }
+  ],
+  "errors": [
+    {
+      "code": "FiscalCz.Webhook.Processing",
+      "status": 409,
+      "description": "The first request with the same event id is still being processed; the sender retries."
+    }
+  ],
   "entities": [
     {
       "name": "Taxpayer",
