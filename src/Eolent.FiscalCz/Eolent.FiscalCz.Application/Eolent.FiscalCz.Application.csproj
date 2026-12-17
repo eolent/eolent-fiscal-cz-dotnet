@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.FiscalCz.Application</RootNamespace>
+    <Description>Use cases of the FiscalCz module.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eolent.Kernel" />
+    <PackageReference Include="Eolent.Kernel.Validation" />
+    <PackageReference Include="Eolent.Architecture" PrivateAssets="all" ExcludeAssets="compile;runtime" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Contracts\Eolent.FiscalCz.Contracts.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Domain\Eolent.FiscalCz.Domain.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Core\Eolent.FiscalCz.Core.csproj" />
+  </ItemGroup>
+
+</Project>

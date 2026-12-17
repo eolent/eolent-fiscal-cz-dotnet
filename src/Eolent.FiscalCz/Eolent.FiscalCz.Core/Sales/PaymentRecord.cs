@@ -78,7 +78,8 @@ public enum DerivationAction
 /// <param name="Action">Sale, none or rejected.</param>
 /// <param name="Reason">Why there is none or why it is rejected: <c>noEnabledTaxpayer</c>, <c>channel</c>, <c>offset</c>, <c>originalNotRegistered</c>, <c>foreignCurrencyWithoutCzkAccounting</c>, <c>amountTooBig</c>, <c>counterOverflow</c>, <c>number</c> or <c>unit</c>.</param>
 /// <param name="Sale">The six values of the sale, for a sale.</param>
-public sealed record Derivation(DerivationAction Action, string? Reason, Message.SaleValues? Sale)
+/// <param name="Counter">The <c>n</c> of F6 (the place among the sales of the invoice), for a sale of an invoice.</param>
+public sealed record Derivation(DerivationAction Action, string? Reason, Message.SaleValues? Sale, int? Counter = null)
 {
     internal static Derivation None(string reason) => new(DerivationAction.None, reason, null);
 

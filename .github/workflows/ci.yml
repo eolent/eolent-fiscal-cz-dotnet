@@ -31,8 +31,27 @@ jobs:
           node-version: 22
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
-      - run: dotnet test --no-build -c Release
+      # Tests marked [Trait("Category", "Database")] need a real database and run in the data jobs below.
+      - run: dotnet test --no-build -c Release --filter "Category!=Database"
       - run: dotnet pack --no-build -c Release -o artifacts
+
+  data:
+    name: data (${{ matrix.database }})
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [postgresql, sqlserver]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - name: The data contract on a real ${{ matrix.database }} (Docker, Testcontainers)
+        run: dotnet test --no-build -c Release --filter "Database=${{ matrix.database }}"
 
   format:
     name: format

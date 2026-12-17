@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.FiscalCz</RootNamespace>
+    <Description>The Eolent FiscalCz module: install this package and add FiscalCzModule.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eolent.FiscalCz.Api\Eolent.FiscalCz.Api.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Application\Eolent.FiscalCz.Application.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Contracts\Eolent.FiscalCz.Contracts.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Domain\Eolent.FiscalCz.Domain.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Infrastructure\Eolent.FiscalCz.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

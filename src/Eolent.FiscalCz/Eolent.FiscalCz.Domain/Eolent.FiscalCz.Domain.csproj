@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.FiscalCz.Domain</RootNamespace>
+    <Description>The entities of the FiscalCz module.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eolent.Kernel" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Core\Eolent.FiscalCz.Core.csproj" />
+    <PackageReference Include="Eolent.Architecture" PrivateAssets="all" ExcludeAssets="compile;runtime" />
+  </ItemGroup>
+
+</Project>

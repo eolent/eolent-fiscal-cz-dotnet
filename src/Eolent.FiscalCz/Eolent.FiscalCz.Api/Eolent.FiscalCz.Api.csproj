@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.FiscalCz.Api</RootNamespace>
+    <Description>The FiscalCz module: its manifest, its registration and its operations.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eolent.Kernel.AspNetCore" />
+    <PackageReference Include="Eolent.Kernel" />
+    <PackageReference Include="Eolent.Architecture" PrivateAssets="all" ExcludeAssets="compile;runtime" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eolent.FiscalCz.Application\Eolent.FiscalCz.Application.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Contracts\Eolent.FiscalCz.Contracts.csproj" />
+    <ProjectReference Include="..\Eolent.FiscalCz.Infrastructure\Eolent.FiscalCz.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
