@@ -225,6 +225,78 @@ public sealed class EfSaleStore : ISaleStore
     public Task<RegisteredSale?> GetAsync(Guid id, CancellationToken cancellationToken) => _context.Set<RegisteredSale>().SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
 
     /// <inheritdoc />
+    public Task<RegisteredSale?> ReadAsync(Guid id, CancellationToken cancellationToken) => _context.Set<RegisteredSale>().AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<RegisteredSale?> FindByKeyAsync(string idempotencyKey, CancellationToken cancellationToken)
+        => _context.Set<RegisteredSale>().SingleOrDefaultAsync(s => s.IdempotencyKey == idempotencyKey, cancellationToken);
+
+    private IQueryable<RegisteredSale> Filtered(SaleFilter filter)
+    {
+        var query = _context.Set<RegisteredSale>().AsNoTracking();
+        if (filter.TaxpayerId is { } taxpayer)
+        {
+            query = query.Where(s => s.TaxpayerId == taxpayer);
+        }
+
+        if (filter.State is { } state)
+        {
+            query = query.Where(s => s.State == state);
+        }
+
+        if (filter.CreatedGte is { } gte)
+        {
+            query = query.Where(s => s.CreatedAt >= gte);
+        }
+
+        if (filter.CreatedGt is { } gt)
+        {
+            query = query.Where(s => s.CreatedAt > gt);
+        }
+
+        if (filter.CreatedLte is { } lte)
+        {
+            query = query.Where(s => s.CreatedAt <= lte);
+        }
+
+        if (filter.CreatedLt is { } lt)
+        {
+            query = query.Where(s => s.CreatedAt < lt);
+        }
+
+        return query;
+    }
+
+    /// <inheritdoc />
+    public async Task<SalePage> ListAsync(int limit, SalePosition? after, bool descending, SaleFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        var items = Filtered(filter);
+        if (after is not null)
+        {
+            var (at, id) = (after.CreatedAt, after.Id);
+            items = descending
+                ? items.Where(s => s.CreatedAt < at || (s.CreatedAt == at && s.Id.CompareTo(id) < 0))
+                : items.Where(s => s.CreatedAt > at || (s.CreatedAt == at && s.Id.CompareTo(id) > 0));
+        }
+
+        var ordered = descending ? items.OrderByDescending(static s => s.CreatedAt).ThenByDescending(static s => s.Id) : items.OrderBy(static s => s.CreatedAt).ThenBy(static s => s.Id);
+        var rows = await ordered.Take(limit + 1).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new SalePage(rows.Take(limit).ToList(), rows.Count > limit);
+    }
+
+    /// <inheritdoc />
+    public Task<int> CountAsync(SaleFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        return Filtered(filter).CountAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<SaleAttempt>> AttemptsAsync(Guid saleId, CancellationToken cancellationToken)
+        => await _context.Set<SaleAttempt>().AsNoTracking().Where(a => a.SaleId == saleId).OrderBy(static a => a.Number).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
     public void Add(RegisteredSale sale)
     {
         ArgumentNullException.ThrowIfNull(sale);

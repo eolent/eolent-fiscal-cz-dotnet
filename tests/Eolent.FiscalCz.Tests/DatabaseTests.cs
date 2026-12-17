@@ -1,3 +1,4 @@
+using Eolent.FiscalCz.Application;
 using Eolent.FiscalCz.Domain;
 using Eolent.FiscalCz.Infrastructure;
 using Eolent.Kernel.Data;
@@ -276,6 +277,44 @@ public abstract class FiscalCzDataContract
         Assert.Equal(soon.Id, one.Id);
         Assert.Equal(6000, one.CertificateProtected!.Length);
         Assert.Empty(await new EfTaxpayerStore(context).ExpiringAsync(At.AddDays(5), 10, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("requirement", "A1")]
+    public async Task The_list_pages_by_time_and_id_filters_by_taxpayer_and_state_and_the_key_finds_a_direct_sale()
+    {
+        var database = Guid.NewGuid().ToString();
+        await using var context = Open(database);
+        using var tenant = AmbientTenantContext.Use(TenantA);
+        var taxpayer = await SaveTaxpayerAsync(context);
+        var sales = Enumerable.Range(0, 5).Select(i =>
+        {
+            var sale = NewSale(taxpayer, number: "L/" + i, counter: null);
+            sale.CreatedAt = At.AddMinutes(i);
+            sale.State = i == 3 ? "rejected" : "pending";
+            sale.IdempotencyKey = i == 2 ? "direct-key" : null;
+            return sale;
+        }).ToList();
+        context.AddRange(sales);
+        await context.SaveChangesAsync();
+        var store = new EfSaleStore(context);
+
+        var first = await store.ListAsync(2, null, true, new SaleFilter(), CancellationToken.None);
+        var second = await store.ListAsync(2, new SalePosition(first.Items[^1].CreatedAt, first.Items[^1].Id), true, new SaleFilter(), CancellationToken.None);
+        var last = await store.ListAsync(2, new SalePosition(second.Items[^1].CreatedAt, second.Items[^1].Id), true, new SaleFilter(), CancellationToken.None);
+
+        Assert.Equal(["L/4", "L/3"], first.Items.Select(static s => s.PoradCis));
+        Assert.True(first.HasMore);
+        Assert.Equal(["L/2", "L/1"], second.Items.Select(static s => s.PoradCis));
+        Assert.Equal(["L/0"], last.Items.Select(static s => s.PoradCis));
+        Assert.False(last.HasMore);
+        Assert.Equal(["L/3"], (await store.ListAsync(10, null, true, new SaleFilter(taxpayer, "rejected"), CancellationToken.None)).Items.Select(static s => s.PoradCis));
+        Assert.Equal(2, await store.CountAsync(new SaleFilter(CreatedGte: At.AddMinutes(3)), CancellationToken.None));
+        Assert.Equal(1, await store.CountAsync(new SaleFilter(CreatedGt: At.AddMinutes(3), CreatedLt: At.AddMinutes(10)), CancellationToken.None));
+        Assert.Equal("L/2", (await store.FindByKeyAsync("direct-key", CancellationToken.None))!.PoradCis);
+        Assert.Null(await store.FindByKeyAsync("other", CancellationToken.None));
+        Assert.Equal("L/0", (await store.ReadAsync(sales[0].Id, CancellationToken.None))!.PoradCis);
+        Assert.Empty(await store.AttemptsAsync(sales[0].Id, CancellationToken.None));
     }
 
     [Fact]

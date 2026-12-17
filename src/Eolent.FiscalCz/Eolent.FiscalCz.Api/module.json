@@ -6,13 +6,8 @@
   "description": "Reports contact payments to the Czech tax authority under EET 2.0: a sale outbox, signed and retried sending, and the settings and certificates it needs.",
   "permissions": [
     {
-      "name": "FiscalCz",
-      "displayName": "Fiscal CZ"
-    },
-    {
       "name": "FiscalCz.Sales",
-      "displayName": "Sales",
-      "parent": "FiscalCz"
+      "displayName": "Sales"
     },
     {
       "name": "FiscalCz.Sales.Read",
@@ -31,8 +26,7 @@
     },
     {
       "name": "FiscalCz.Settings",
-      "displayName": "Settings",
-      "parent": "FiscalCz"
+      "displayName": "Settings"
     },
     {
       "name": "FiscalCz.Settings.Manage",
@@ -69,6 +63,31 @@
       "code": "FiscalCz.Webhook.Processing",
       "status": 409,
       "description": "The first request with the same event id is still being processed; the sender retries."
+    },
+    {
+      "code": "FiscalCz.Sale.Invalid",
+      "status": 422,
+      "description": "A value of a directly registered sale fails a local check."
+    },
+    {
+      "code": "FiscalCz.Sale.TaxpayerNotEnabled",
+      "status": 422,
+      "description": "The taxpayer is not enabled."
+    },
+    {
+      "code": "FiscalCz.Sale.Duplicate",
+      "status": 409,
+      "description": "The sale or its key was registered already."
+    },
+    {
+      "code": "FiscalCz.Sale.NotRejected",
+      "status": 409,
+      "description": "Only a rejected sale can be resent."
+    },
+    {
+      "code": "FiscalCz.Sale.NotResendable",
+      "status": 422,
+      "description": "The sale has no values to resend."
     }
   ],
   "entities": [
@@ -77,7 +96,10 @@
       "description": "A seller that registers sales in one environment; its certificate and password are secrets of the record, never returned or recorded.",
       "tenancy": "tenantScoped",
       "auditing": true,
-      "sensitiveProperties": ["CertificateProtected", "CertificatePasswordProtected"]
+      "sensitiveProperties": [
+        "certificateProtected",
+        "certificatePasswordProtected"
+      ]
     },
     {
       "name": "RegistrationUnit",
@@ -130,7 +152,44 @@
       "description": "A taxpayer's certificate expires in 30 or 7 days."
     }
   ],
-  "operations": [],
+  "operations": [
+    {
+      "operationId": "fiscalCzSalesList",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/sales",
+      "description": "The sales of the current tenant, newest first, with the state, the acknowledgement code, the errors and the late and overdue marks; filter[taxpayerId], filter[state] and a range of filter[createdAt] ([gte], [gt], [lte], [lt]).",
+      "permission": "FiscalCz.Sales.Read",
+      "tenancy": "tenantScoped",
+      "entity": "RegisteredSale"
+    },
+    {
+      "operationId": "fiscalCzSalesRegister",
+      "method": "POST",
+      "path": "/api/v1/fiscal-cz/sales",
+      "description": "Register a sale directly, for a cash register that does not use Payments: the taxpayer, the unit, the point of sale, the number, the time and the amount. Needs an Idempotency-Key; the same key and body returns the first answer, the same key and another body is 422. Answers 202 with the sale's id; the query wait (seconds, at most 10) holds the answer until the acknowledgement arrives.",
+      "permission": "FiscalCz.Sales.Register",
+      "tenancy": "tenantScoped",
+      "entity": "RegisteredSale"
+    },
+    {
+      "operationId": "fiscalCzSalesGet",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/sales/{saleId}",
+      "description": "One sale with its attempts: the signed request and the answer of each.",
+      "permission": "FiscalCz.Sales.Read",
+      "tenancy": "tenantScoped",
+      "entity": "RegisteredSale"
+    },
+    {
+      "operationId": "fiscalCzSalesResend",
+      "method": "POST",
+      "path": "/api/v1/fiscal-cz/sales/{saleId}/resend",
+      "description": "Put a rejected sale back to pending after a fix. It keeps its six values; its next attempt is a repeat (prvni_zaslani false, a new uuid_zpravy). 409 for a sale that is not rejected, 422 for one that was rejected before it had its values.",
+      "permission": "FiscalCz.Sales.Resend",
+      "tenancy": "tenantScoped",
+      "entity": "RegisteredSale"
+    }
+  ],
   "jobs": [
     {
       "name": "FiscalCz.Payments.Reconcile",
@@ -183,5 +242,12 @@
         "maxAttempts": 3
       }
     }
-  ]
+  ],
+  "localization": {
+    "defaultCulture": "en",
+    "resources": [
+      "i18n/en.json",
+      "i18n/cs.json"
+    ]
+  }
 }
