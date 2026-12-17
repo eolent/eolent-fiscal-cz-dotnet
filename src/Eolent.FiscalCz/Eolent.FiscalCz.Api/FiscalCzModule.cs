@@ -1,8 +1,10 @@
 using Eolent.FiscalCz.Application;
+using Eolent.FiscalCz.Application.Settings;
 using Eolent.FiscalCz.Infrastructure;
 using Eolent.Kernel.Data;
 using Eolent.Kernel.Jobs;
 using Eolent.Kernel.Modules;
+using Eolent.Kernel.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -22,6 +24,15 @@ public sealed class FiscalCzModule : EolentModule
         services.TryAddScoped<ITaxpayerStore, EfTaxpayerStore>();
         services.TryAddScoped<ISaleStore, EfSaleStore>();
         services.TryAddScoped<SaleIntakeService>();
+        services.AddEolentSecretColumn(FiscalCzSecretColumns.Certificate);
+        services.AddEolentSecretColumn(FiscalCzSecretColumns.CertificatePassword);
+        services.AddOptions<AuthorityOptions>().BindConfiguration("FiscalCz:Authority");
+        services.TryAddSingleton<EetClientPool>();
+        services.TryAddScoped<ISaleTransport, EetSaleTransport>();
+        services.TryAddScoped<TaxpayerCertificates>();
+        services.TryAddScoped<TaxpayerSettingsService>();
+        services.TryAddScoped<CertificateExpiryService>();
+        services.AddEolentJob<CheckCertificatesJob>(FiscalCzJobs.CheckCertificates);
         services.TryAddScoped<SaleSender>();
         services.AddOptions<SaleSenderOptions>().BindConfiguration("FiscalCz:Sender");
         services.AddEolentJob<SendPendingSalesJob>(FiscalCzJobs.SendPendingSales);

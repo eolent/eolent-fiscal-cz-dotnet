@@ -43,7 +43,20 @@
   "entities": [
     {
       "name": "Taxpayer",
-      "description": "A seller that registers sales in one environment; its certificate is a secret setting.",
+      "description": "A seller that registers sales in one environment; its certificate and password are secrets of the record, never returned or recorded.",
+      "tenancy": "tenantScoped",
+      "auditing": true,
+      "sensitiveProperties": ["CertificateProtected", "CertificatePasswordProtected"]
+    },
+    {
+      "name": "RegistrationUnit",
+      "description": "A registration unit (id_jednotky) of a taxpayer.",
+      "tenancy": "tenantScoped",
+      "auditing": true
+    },
+    {
+      "name": "PointOfSale",
+      "description": "A point of sale (id_pokl) within a registration unit.",
       "tenancy": "tenantScoped",
       "auditing": true
     },
@@ -88,6 +101,20 @@
   ],
   "operations": [],
   "jobs": [
+    {
+      "name": "FiscalCz.Certificates.CheckExpiry",
+      "displayName": "Publish the certificate expiry alerts",
+      "description": "Publishes fiscal-cz.certificate.expiring 30 and 7 days before an enabled taxpayer's certificate expires.",
+      "schedule": {
+        "cron": "0 6 * * *",
+        "timeZone": "Europe/Prague"
+      },
+      "tenancy": "perTenant",
+      "timeout": "PT5M",
+      "retry": {
+        "maxAttempts": 3
+      }
+    },
     {
       "name": "FiscalCz.Sales.Send",
       "displayName": "Send the sales that are due",

@@ -17,6 +17,25 @@ internal sealed class MemoryTaxpayers : ITaxpayerStore
     public Task<Taxpayer?> GetAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult(Rows.SingleOrDefault(t => t.Id == id));
 
     public void Add(Taxpayer taxpayer) => Rows.Add(taxpayer);
+
+    public List<RegistrationUnit> Units { get; } = [];
+
+    public List<PointOfSale> Points { get; } = [];
+
+    public Task<IReadOnlyList<Taxpayer>> ExpiringAsync(DateTimeOffset horizon, int limit, CancellationToken cancellationToken)
+        => Task.FromResult<IReadOnlyList<Taxpayer>>([.. Rows.Where(t => t.Enabled && t.CertificateNotAfter <= horizon).OrderBy(static t => t.CertificateNotAfter).Take(limit)]);
+
+    public Task<RegistrationUnit?> FindUnitAsync(Guid taxpayerId, int idJednotky, CancellationToken cancellationToken)
+        => Task.FromResult(Units.SingleOrDefault(u => u.TaxpayerId == taxpayerId && u.IdJednotky == idJednotky));
+
+    public Task<RegistrationUnit?> GetUnitAsync(Guid unitId, CancellationToken cancellationToken) => Task.FromResult(Units.SingleOrDefault(u => u.Id == unitId));
+
+    public Task<PointOfSale?> FindPointAsync(Guid unitId, string idPokl, CancellationToken cancellationToken)
+        => Task.FromResult(Points.SingleOrDefault(p => p.UnitId == unitId && p.IdPokl == idPokl));
+
+    public void Add(RegistrationUnit unit) => Units.Add(unit);
+
+    public void Add(PointOfSale point) => Points.Add(point);
 }
 
 internal sealed class MemorySales : ISaleStore
