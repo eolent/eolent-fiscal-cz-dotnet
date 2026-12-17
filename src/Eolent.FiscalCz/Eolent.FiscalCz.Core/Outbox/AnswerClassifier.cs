@@ -38,7 +38,8 @@ public enum AnswerOutcomeKind
 /// <param name="WrongAddress">A rejection because the answer belongs to the other environment: an alert, a wrong address is configured.</param>
 /// <param name="ErrorCode">The authority's error code, when there was one.</param>
 /// <param name="Warnings">The warning codes (1 to 7) that came with the answer.</param>
-public sealed record AnswerOutcome(AnswerOutcomeKind Kind, string? Pok, bool Playground, bool WrongAddress, int? ErrorCode, IReadOnlyList<int> Warnings)
+/// <param name="LocalCheck">A rejection by a local check, before any call: the authority was never asked.</param>
+public sealed record AnswerOutcome(AnswerOutcomeKind Kind, string? Pok, bool Playground, bool WrongAddress, int? ErrorCode, IReadOnlyList<int> Warnings, bool LocalCheck = false)
 {
     internal static AnswerOutcome Of(AnswerOutcomeKind kind, int? code = null, IReadOnlyList<int>? warnings = null) => new(kind, null, false, false, code, warnings ?? []);
 }

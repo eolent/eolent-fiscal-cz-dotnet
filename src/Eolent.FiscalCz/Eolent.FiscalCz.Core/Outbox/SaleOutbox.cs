@@ -54,7 +54,7 @@ public static class SaleOutbox
                     [new SaleEvent(SaleEvent.Acknowledged, sale.Id, Late: late)]);
             case AnswerOutcomeKind.Rejected:
                 return (settled with { State = SaleState.Rejected },
-                    [new SaleEvent(SaleEvent.Rejected, sale.Id, ErrorCode: outcome.ErrorCode, WrongAddress: outcome.WrongAddress)]);
+                    [new SaleEvent(SaleEvent.Rejected, sale.Id, ErrorCode: outcome.ErrorCode, WrongAddress: outcome.WrongAddress, LocalCheck: outcome.LocalCheck)]);
             default:
                 // Transient, and the verification outcomes, which are no answer to a sale.
                 var nominal = Backoff[Math.Min(sale.Failures, Backoff.Count - 1)];
