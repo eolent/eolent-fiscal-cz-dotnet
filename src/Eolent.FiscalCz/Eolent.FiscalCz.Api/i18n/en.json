@@ -1,0 +1,14 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "The first delivery of this event is still being processed; the sender repeats it.",
+  "FiscalCz.Sale.Invalid.Detail": "The value does not pass the checks the authority would apply: see the field.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "The taxpayer does not exist or is not enabled: only an enabled taxpayer registers sales.",
+  "FiscalCz.Sale.Duplicate.Detail": "A sale with these values, or with this key, was registered already.",
+  "FiscalCz.Sale.NotRejected.Detail": "Only a rejected sale can be resent.",
+  "FiscalCz.Sale.NotResendable.Detail": "The sale was rejected before it had its values, so there is nothing to resend.",
+  "FiscalCz.Webhook.Processing.Title": "Event is being processed",
+  "FiscalCz.Sale.Invalid.Title": "The sale is not valid",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "The taxpayer is not enabled",
+  "FiscalCz.Sale.Duplicate.Title": "The sale exists already",
+  "FiscalCz.Sale.NotRejected.Title": "The sale is not rejected",
+  "FiscalCz.Sale.NotResendable.Title": "The sale cannot be resent"
+}

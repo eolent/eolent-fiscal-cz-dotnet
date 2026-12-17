@@ -1,5 +1,6 @@
 using Eolent.FiscalCz.Application;
 using Eolent.FiscalCz.Application.Reconciliation;
+using Eolent.FiscalCz.Application.Sales;
 using Eolent.FiscalCz.Application.Settings;
 using Eolent.FiscalCz.Infrastructure;
 using Eolent.Kernel.AspNetCore;
@@ -47,6 +48,7 @@ public sealed class FiscalCzModule : EolentModule
         services.AddEolentJob<ReconcilePaymentsJob>(FiscalCzJobs.ReconcilePayments);
         services.AddHostedService<ReconcileOnStartService>();
         services.TryAddScoped<SaleSender>();
+        services.TryAddScoped<SaleCommandService>();
         services.AddOptions<SaleSenderOptions>().BindConfiguration("FiscalCz:Sender");
         services.AddEolentJob<SendPendingSalesJob>(FiscalCzJobs.SendPendingSales);
         services.AddEolentJob<CheckOverdueSalesJob>(FiscalCzJobs.CheckOverdueSales);

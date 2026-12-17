@@ -63,6 +63,22 @@ internal sealed class MemorySales : ISaleStore
 
     public Task<RegisteredSale?> GetAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult(Rows.SingleOrDefault(s => s.Id == id));
 
+    public Task<RegisteredSale?> ReadAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult(Rows.SingleOrDefault(s => s.Id == id));
+
+    public Task<RegisteredSale?> FindByKeyAsync(string idempotencyKey, CancellationToken cancellationToken) => Task.FromResult(Rows.SingleOrDefault(s => s.IdempotencyKey == idempotencyKey));
+
+    public Task<SalePage> ListAsync(int limit, SalePosition? after, bool descending, SaleFilter filter, CancellationToken cancellationToken)
+    {
+        var items = Rows.Where(s => (filter.TaxpayerId is null || s.TaxpayerId == filter.TaxpayerId) && (filter.State is null || s.State == filter.State)).ToList();
+        var ordered = descending ? items.OrderByDescending(static s => s.CreatedAt).ThenByDescending(static s => s.Id) : items.OrderBy(static s => s.CreatedAt).ThenBy(static s => s.Id);
+        var rows = ordered.Take(limit + 1).ToList();
+        return Task.FromResult(new SalePage([.. rows.Take(limit)], rows.Count > limit));
+    }
+
+    public Task<int> CountAsync(SaleFilter filter, CancellationToken cancellationToken) => Task.FromResult(Rows.Count(s => (filter.TaxpayerId is null || s.TaxpayerId == filter.TaxpayerId) && (filter.State is null || s.State == filter.State)));
+
+    public Task<IReadOnlyList<SaleAttempt>> AttemptsAsync(Guid saleId, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<SaleAttempt>>([.. Attempts.Where(a => a.SaleId == saleId).OrderBy(static a => a.Number)]);
+
     public void Add(RegisteredSale sale) => Rows.Add(sale);
 
     public void Add(SaleAttempt attempt) => Attempts.Add(attempt);

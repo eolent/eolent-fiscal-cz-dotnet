@@ -1,0 +1,14 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "První doručení této události se ještě zpracovává; odesílatel ji zopakuje.",
+  "FiscalCz.Sale.Invalid.Detail": "Hodnota neprojde kontrolami, které by provedl správce daně: viz pole.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "Poplatník neexistuje nebo není povolen: tržby registruje jen povolený poplatník.",
+  "FiscalCz.Sale.Duplicate.Detail": "Tržba s těmito hodnotami nebo s tímto klíčem už byla zaregistrována.",
+  "FiscalCz.Sale.NotRejected.Detail": "Znovu odeslat lze jen odmítnutou tržbu.",
+  "FiscalCz.Sale.NotResendable.Detail": "Tržba byla odmítnuta dříve, než měla své hodnoty, takže není co odeslat znovu.",
+  "FiscalCz.Webhook.Processing.Title": "Událost se zpracovává",
+  "FiscalCz.Sale.Invalid.Title": "Tržba není platná",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "Poplatník není povolen",
+  "FiscalCz.Sale.Duplicate.Title": "Tržba už existuje",
+  "FiscalCz.Sale.NotRejected.Title": "Tržba není odmítnutá",
+  "FiscalCz.Sale.NotResendable.Title": "Tržbu nelze odeslat znovu"
+}

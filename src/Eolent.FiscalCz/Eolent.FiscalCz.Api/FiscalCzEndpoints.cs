@@ -12,6 +12,6 @@ public static class FiscalCzEndpoints
     public static IEndpointRouteBuilder MapEolentFiscalCz(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
-        return endpoints.MapPaymentsWebhook();
+        return endpoints.MapSales().MapPaymentsWebhook();
     }
 }
