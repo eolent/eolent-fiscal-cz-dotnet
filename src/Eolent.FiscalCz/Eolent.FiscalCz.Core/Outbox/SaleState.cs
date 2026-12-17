@@ -26,7 +26,8 @@ public enum SaleState
 /// <param name="ErrorCode">For a rejection: the authority's error code.</param>
 /// <param name="WrongAddress">For a rejection: the answer belonged to the other environment.</param>
 /// <param name="OverdueHours">For an overdue alert: 12 or 40.</param>
-public sealed record SaleEvent(string Type, string SaleId, bool? Late = null, int? ErrorCode = null, bool WrongAddress = false, int? OverdueHours = null)
+/// <param name="LocalCheck">For a rejection: a local check rejected it and the authority was never asked.</param>
+public sealed record SaleEvent(string Type, string SaleId, bool? Late = null, int? ErrorCode = null, bool WrongAddress = false, int? OverdueHours = null, bool LocalCheck = false)
 {
     /// <summary>The event of an acknowledged sale.</summary>
     public const string Acknowledged = "fiscal-cz.sale.acknowledged";

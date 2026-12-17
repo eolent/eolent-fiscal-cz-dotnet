@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    # A nightly strict check that the copy of the hub's material is not behind the hub.
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -15,12 +18,17 @@ concurrency:
 jobs:
   build:
     name: build
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+      # The client tests run the hub's own fake authority, which is a Node program.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       - run: dotnet test --no-build -c Release
@@ -28,6 +36,7 @@ jobs:
 
   format:
     name: format
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,3 +45,11 @@ jobs:
           global-json-file: global.json
       - run: dotnet format whitespace --verify-no-changes
       - run: dotnet format style --verify-no-changes
+
+  hub-drift:
+    name: hub drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # On a pull request: fails when the copy was edited by hand, warns when the hub moved on. Nightly: fails when the hub moved on.
+      - run: scripts/check-hub-drift.sh ${{ github.event_name == 'schedule' && 'strict' || 'integrity' }}

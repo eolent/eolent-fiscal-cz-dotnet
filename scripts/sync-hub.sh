@@ -8,7 +8,7 @@ dest="$(cd "$(dirname "$0")/.." && pwd)/tests/Eolent.FiscalCz.Core.Tests/Hub"
 src="$hub/conformance/fiscal-cz"
 rm -rf "$dest"
 mkdir -p "$dest"
-for d in vectors fixtures pki fake-authority; do cp -R "$src/$d" "$dest/$d"; done
+for d in vectors fixtures pki lib fake-authority; do cp -R "$src/$d" "$dest/$d"; done
 cp "$src/README.md" "$dest/README.md"
 git -C "$hub" rev-parse HEAD > "$dest/HUB_REF"
 echo "synced hub $(cat "$dest/HUB_REF")"
