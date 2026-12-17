@@ -2,8 +2,6 @@ using System.Text.Json;
 using Eolent.FiscalCz.Application;
 using Eolent.FiscalCz.Domain;
 using Eolent.FiscalCz.Sales;
-using Eolent.Kernel.Identifiers;
-using Eolent.Kernel.Persistence;
 
 namespace Eolent.FiscalCz.ModuleTests;
 
@@ -12,53 +10,6 @@ public sealed class SaleIntakeServiceTests
 {
     private static readonly Guid Seller = Guid.Parse("6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e02");
     private static readonly Guid Invoice = Guid.Parse("6b1f0f7e-3b0e-4b8c-8f6f-1a2d6f7c9e01");
-
-    private sealed class MemoryTaxpayers : ITaxpayerStore
-    {
-        public List<Taxpayer> Rows { get; } = [];
-
-        public Task<IReadOnlyList<Taxpayer>> EnabledAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<Taxpayer>>([.. Rows.Where(static t => t.Enabled)]);
-
-        public Task<Taxpayer?> GetAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult(Rows.SingleOrDefault(t => t.Id == id));
-
-        public void Add(Taxpayer taxpayer) => Rows.Add(taxpayer);
-    }
-
-    private sealed class MemorySales : ISaleStore
-    {
-        public List<RegisteredSale> Rows { get; } = [];
-
-        public List<SaleAttempt> Attempts { get; } = [];
-
-        public Task<RegisteredSale?> FindByPaymentAsync(Guid paymentId, CancellationToken cancellationToken) => Task.FromResult(Rows.SingleOrDefault(s => s.PaymentId == paymentId));
-
-        public Task<IReadOnlyList<ExistingSale>> ExistingForAsync(Guid? originalPaymentId, Guid? invoiceId, CancellationToken cancellationToken)
-            => Task.FromResult<IReadOnlyList<ExistingSale>>([.. Rows
-                .Where(s => s.PoradCis is not null && s.PaymentId is not null && ((originalPaymentId is not null && s.PaymentId == originalPaymentId) || (invoiceId is not null && s.InvoiceId == invoiceId)))
-                .Select(static s => new ExistingSale(s.PaymentId!.Value, s.InvoiceId))]);
-
-        public Task<RegisteredSale?> GetAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult(Rows.SingleOrDefault(s => s.Id == id));
-
-        public void Add(RegisteredSale sale) => Rows.Add(sale);
-
-        public void Add(SaleAttempt attempt) => Attempts.Add(attempt);
-    }
-
-    private sealed class CountingUnit : IUnitOfWork
-    {
-        public int Commits { get; private set; }
-
-        public Task CommitAsync(CancellationToken cancellationToken)
-        {
-            Commits++;
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class Ids : IIdGenerator
-    {
-        public Guid NewId() => Guid.CreateVersion7();
-    }
 
     private static (SaleIntakeService Service, MemorySales Sales, CountingUnit Unit) Create(bool enabled = true)
     {

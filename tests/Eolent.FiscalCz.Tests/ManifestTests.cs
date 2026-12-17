@@ -39,4 +39,14 @@ public sealed class ManifestTests
         var names = manifest.RootElement.GetProperty("permissions").EnumerateArray().Select(static p => p.GetProperty("name").GetString()).ToHashSet();
         Assert.Superset(new HashSet<string?> { "FiscalCz.Sales.Read", "FiscalCz.Sales.Register", "FiscalCz.Sales.Resend", "FiscalCz.Settings.Manage" }, names);
     }
+
+    [Fact]
+    public void Every_job_of_the_module_is_declared_for_each_tenant()
+    {
+        using var manifest = Manifest();
+        var jobs = manifest.RootElement.GetProperty("jobs").EnumerateArray().ToList();
+        var constants = typeof(Eolent.FiscalCz.Application.FiscalCzJobs).GetFields(BindingFlags.Public | BindingFlags.Static).Select(static f => (string)f.GetRawConstantValue()!).Order().ToList();
+        Assert.Equal(constants, jobs.Select(static j => j.GetProperty("name").GetString()!).Order().ToList());
+        Assert.All(jobs, static j => Assert.Equal("perTenant", j.GetProperty("tenancy").GetString()));
+    }
 }

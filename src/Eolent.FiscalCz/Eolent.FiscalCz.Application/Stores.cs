@@ -28,6 +28,12 @@ public interface ISaleStore
     /// <summary>One sale.</summary>
     Task<RegisteredSale?> GetAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <summary>The ids of the sales that can be sent now: due, or sent by a sender whose claim has expired (T7). Oldest first.</summary>
+    Task<IReadOnlyList<Guid>> DueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
+
+    /// <summary>The sales that are not acknowledged and whose time is at least 12 hours ago, and that have not had their 40-hour alert yet (T10).</summary>
+    Task<IReadOnlyList<RegisteredSale>> OverdueCandidatesAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken);
+
     /// <summary>Adds a sale.</summary>
     void Add(RegisteredSale sale);
 

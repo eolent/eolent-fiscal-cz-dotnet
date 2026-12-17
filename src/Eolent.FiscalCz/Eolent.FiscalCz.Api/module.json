@@ -86,5 +86,30 @@
       "description": "A taxpayer's certificate expires in 30 or 7 days."
     }
   ],
-  "operations": []
+  "operations": [],
+  "jobs": [
+    {
+      "name": "FiscalCz.Sales.Send",
+      "displayName": "Send the sales that are due",
+      "description": "Sends the sales that wait or whose retry is due. It has no schedule of its own: the sidecar starts it every 15 seconds and after a sale is stored.",
+      "tenancy": "perTenant",
+      "timeout": "PT5M",
+      "retry": {
+        "maxAttempts": 1
+      }
+    },
+    {
+      "name": "FiscalCz.Sales.CheckOverdue",
+      "displayName": "Publish the overdue alerts",
+      "schedule": {
+        "cron": "*/15 * * * *",
+        "timeZone": "Europe/Prague"
+      },
+      "tenancy": "perTenant",
+      "timeout": "PT5M",
+      "retry": {
+        "maxAttempts": 3
+      }
+    }
+  ]
 }
