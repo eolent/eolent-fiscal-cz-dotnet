@@ -33,6 +33,14 @@ internal sealed class MemoryTaxpayers : ITaxpayerStore
     public Task<PointOfSale?> FindPointAsync(Guid unitId, string idPokl, CancellationToken cancellationToken)
         => Task.FromResult(Points.SingleOrDefault(p => p.UnitId == unitId && p.IdPokl == idPokl));
 
+    public Task<IReadOnlyList<Taxpayer>> ListAsync(Guid? sellerId, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<Taxpayer>>([.. Rows.Where(t => sellerId is null || t.SellerId == sellerId)]);
+
+    public Task<IReadOnlyList<RegistrationUnit>> ListUnitsAsync(Guid? taxpayerId, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<RegistrationUnit>>([.. Units.Where(u => taxpayerId is null || u.TaxpayerId == taxpayerId)]);
+
+    public Task<IReadOnlyList<PointOfSale>> ListPointsAsync(Guid? unitId, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<PointOfSale>>([.. Points.Where(p => unitId is null || p.UnitId == unitId)]);
+
+    public Task<PointOfSale?> GetPointAsync(Guid pointId, CancellationToken cancellationToken) => Task.FromResult(Points.SingleOrDefault(p => p.Id == pointId));
+
     public void Add(RegistrationUnit unit) => Units.Add(unit);
 
     public void Add(PointOfSale point) => Points.Add(point);

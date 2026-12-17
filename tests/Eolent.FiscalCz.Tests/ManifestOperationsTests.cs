@@ -10,7 +10,12 @@ namespace Eolent.FiscalCz.ModuleTests;
 /// <summary>The manifest <c>operations</c> of the module are generated from its endpoints, never hand-written (decision MF1).</summary>
 public sealed class ManifestOperationsTests
 {
-    private static readonly string[] Expected = ["fiscalCzSalesGet", "fiscalCzSalesList", "fiscalCzSalesRegister", "fiscalCzSalesResend"];
+    private static readonly string[] Expected = [
+        "fiscalCzSalesGet", "fiscalCzSalesList", "fiscalCzSalesRegister", "fiscalCzSalesResend",
+        "fiscalCzTaxpayersClearCertificate", "fiscalCzTaxpayersCreate", "fiscalCzTaxpayersGet", "fiscalCzTaxpayersList", "fiscalCzTaxpayersSetCertificate", "fiscalCzTaxpayersTest", "fiscalCzTaxpayersUpdate",
+        "fiscalCzUnitsCreate", "fiscalCzUnitsGet", "fiscalCzUnitsList", "fiscalCzUnitsUpdate",
+        "fiscalCzPointsOfSaleCreate", "fiscalCzPointsOfSaleGet", "fiscalCzPointsOfSaleList", "fiscalCzPointsOfSaleUpdate",
+    ];
 
     private static string ManifestPath()
     {

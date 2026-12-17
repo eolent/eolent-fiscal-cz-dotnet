@@ -34,6 +34,7 @@ public sealed class FiscalCzModule : EolentModule
         services.AddOptions<AuthorityOptions>().BindConfiguration("FiscalCz:Authority");
         services.TryAddSingleton<EetClientPool>();
         services.TryAddScoped<ISaleTransport, EetSaleTransport>();
+        services.TryAddScoped<IConnectionProbe, EetConnectionProbe>();
         services.TryAddScoped<TaxpayerCertificates>();
         services.TryAddScoped<TaxpayerSettingsService>();
         services.TryAddScoped<CertificateExpiryService>();

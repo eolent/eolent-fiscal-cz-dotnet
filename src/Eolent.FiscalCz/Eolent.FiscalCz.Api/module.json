@@ -88,6 +88,19 @@
       "code": "FiscalCz.Sale.NotResendable",
       "status": 422,
       "description": "The sale has no values to resend."
+    },
+    {
+      "code": "FiscalCz.Settings.Invalid",
+      "status": 400,
+      "description": "A setting value is not acceptable.",
+      "arguments": [
+        "reason"
+      ]
+    },
+    {
+      "code": "FiscalCz.Settings.Conflict",
+      "status": 409,
+      "description": "The same thing exists already, or another taxpayer of the seller is enabled."
     }
   ],
   "entities": [
@@ -154,6 +167,42 @@
   ],
   "operations": [
     {
+      "operationId": "fiscalCzPointsOfSaleList",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/points-of-sale",
+      "description": "The points of sale, oldest first; filter[unitId].",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "PointOfSale"
+    },
+    {
+      "operationId": "fiscalCzPointsOfSaleCreate",
+      "method": "POST",
+      "path": "/api/v1/fiscal-cz/points-of-sale",
+      "description": "Add a point of sale (1 to 20 characters of 0-9 a-z A-Z . , : ; / # - _ and space) to a unit.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "PointOfSale"
+    },
+    {
+      "operationId": "fiscalCzPointsOfSaleGet",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/points-of-sale/{pointId}",
+      "description": "One point of sale.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "PointOfSale"
+    },
+    {
+      "operationId": "fiscalCzPointsOfSaleUpdate",
+      "method": "PATCH",
+      "path": "/api/v1/fiscal-cz/points-of-sale/{pointId}",
+      "description": "Rename a point of sale. Its code never changes.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "PointOfSale"
+    },
+    {
       "operationId": "fiscalCzSalesList",
       "method": "GET",
       "path": "/api/v1/fiscal-cz/sales",
@@ -188,6 +237,105 @@
       "permission": "FiscalCz.Sales.Resend",
       "tenancy": "tenantScoped",
       "entity": "RegisteredSale"
+    },
+    {
+      "operationId": "fiscalCzTaxpayersList",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/taxpayers",
+      "description": "The taxpayers of the current tenant, oldest first; filter[sellerId]. The certificate is never shown, only whether it is set and when it expires.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "Taxpayer"
+    },
+    {
+      "operationId": "fiscalCzTaxpayersCreate",
+      "method": "POST",
+      "path": "/api/v1/fiscal-cz/taxpayers",
+      "description": "Add a taxpayer: the seller, the EIC, the environment and the response-time limit. It is created disabled; set its certificate, then enable it with a PATCH of enabled.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "Taxpayer"
+    },
+    {
+      "operationId": "fiscalCzTaxpayersGet",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/taxpayers/{taxpayerId}",
+      "description": "One taxpayer.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "Taxpayer"
+    },
+    {
+      "operationId": "fiscalCzTaxpayersUpdate",
+      "method": "PATCH",
+      "path": "/api/v1/fiscal-cz/taxpayers/{taxpayerId}",
+      "description": "Change authorisingEic, multiTaxpayer, responseTimeLimitSeconds, defaultUnit, defaultPointOfSale or enabled; a field that is left out is unchanged. Enabling needs a certificate that is valid and has the EIC as its common name, and a passed verification-mode send. The seller, the EIC and the environment never change.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "Taxpayer"
+    },
+    {
+      "operationId": "fiscalCzTaxpayersClearCertificate",
+      "method": "DELETE",
+      "path": "/api/v1/fiscal-cz/taxpayers/{taxpayerId}/certificate",
+      "description": "Remove the certificate and its password; the taxpayer is disabled.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "Taxpayer"
+    },
+    {
+      "operationId": "fiscalCzTaxpayersSetCertificate",
+      "method": "PUT",
+      "path": "/api/v1/fiscal-cz/taxpayers/{taxpayerId}/certificate",
+      "description": "Set the certificate (a PKCS#12 file in Base64) and its password. Both are write-only: no operation returns them, and they are never logged, evented or audited. The taxpayer is disabled until it is enabled again.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "Taxpayer"
+    },
+    {
+      "operationId": "fiscalCzTaxpayersTest",
+      "method": "POST",
+      "path": "/api/v1/fiscal-cz/taxpayers/{taxpayerId}/test",
+      "description": "Send a message in the authority's verification mode: it checks the certificate and the message and registers nothing. Answers 200 with result works, reportsError (with the error code), noAnswer or notReady (a missing setting or a failed local check, with the codes).",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "Taxpayer"
+    },
+    {
+      "operationId": "fiscalCzUnitsList",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/units",
+      "description": "The registration units, oldest first; filter[taxpayerId].",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "RegistrationUnit"
+    },
+    {
+      "operationId": "fiscalCzUnitsCreate",
+      "method": "POST",
+      "path": "/api/v1/fiscal-cz/units",
+      "description": "Add a registration unit (1 to 999999999) to a taxpayer. A number that breaks the authority's soft rule is saved, with the warning unit.softRule.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "RegistrationUnit"
+    },
+    {
+      "operationId": "fiscalCzUnitsGet",
+      "method": "GET",
+      "path": "/api/v1/fiscal-cz/units/{unitId}",
+      "description": "One registration unit.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "RegistrationUnit"
+    },
+    {
+      "operationId": "fiscalCzUnitsUpdate",
+      "method": "PATCH",
+      "path": "/api/v1/fiscal-cz/units/{unitId}",
+      "description": "Rename a registration unit. Its number never changes.",
+      "permission": "FiscalCz.Settings.Manage",
+      "tenancy": "tenantScoped",
+      "entity": "RegistrationUnit"
     }
   ],
   "jobs": [

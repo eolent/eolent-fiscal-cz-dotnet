@@ -10,5 +10,9 @@
   "FiscalCz.Sale.TaxpayerNotEnabled.Title": "The taxpayer is not enabled",
   "FiscalCz.Sale.Duplicate.Title": "The sale exists already",
   "FiscalCz.Sale.NotRejected.Title": "The sale is not rejected",
-  "FiscalCz.Sale.NotResendable.Title": "The sale cannot be resent"
+  "FiscalCz.Sale.NotResendable.Title": "The sale cannot be resent",
+  "FiscalCz.Settings.Invalid.Detail": "The value is not acceptable: see the field and the reason.",
+  "FiscalCz.Settings.Invalid.Title": "The setting is not valid",
+  "FiscalCz.Settings.Conflict.Detail": "The same thing exists already, another taxpayer of the seller is enabled, or it changed meanwhile.",
+  "FiscalCz.Settings.Conflict.Title": "The setting conflicts"
 }

@@ -41,6 +41,9 @@ public sealed record SettingsResult<T>(SettingsStatus Status, T? Value, IReadOnl
     internal static SettingsResult<T> Conflict(string problem) => new(SettingsStatus.Conflict, null, [problem], []);
 }
 
+/// <summary>What a change of a taxpayer asks for; a value that is not given stays as it is. The <c>Has</c> flags tell a value set to null from a value that is not given.</summary>
+public sealed record TaxpayerChanges(bool HasAuthorisingEic = false, string? AuthorisingEic = null, bool? MultiTaxpayer = null, int? ResponseTimeLimitSeconds = null, bool HasDefaultUnit = false, string? DefaultUnit = null, bool HasDefaultPointOfSale = false, string? DefaultPointOfSale = null);
+
 /// <summary>Taxpayers, registration units, points of sale and certificates (PRD C1 to C3). The checks that need the authority (the verification-mode send of C1) are the API's connection test.</summary>
 public sealed partial class TaxpayerSettingsService
 {
@@ -52,9 +55,10 @@ public sealed partial class TaxpayerSettingsService
     private readonly IUnitOfWork _unit;
     private readonly IIdGenerator _ids;
     private readonly TimeProvider _time;
+    private readonly IConnectionProbe? _probe;
 
-    /// <summary>Creates the service.</summary>
-    public TaxpayerSettingsService(ITaxpayerStore taxpayers, TaxpayerCertificates certificates, IUnitOfWork unit, IIdGenerator ids, TimeProvider time)
+    /// <summary>Creates the service. <paramref name="probe"/> is the verification-mode send that enabling and the connection test use; without one, enabling checks the certificate only.</summary>
+    public TaxpayerSettingsService(ITaxpayerStore taxpayers, TaxpayerCertificates certificates, IUnitOfWork unit, IIdGenerator ids, TimeProvider time, IConnectionProbe? probe = null)
     {
         ArgumentNullException.ThrowIfNull(taxpayers);
         ArgumentNullException.ThrowIfNull(certificates);
@@ -66,6 +70,7 @@ public sealed partial class TaxpayerSettingsService
         _unit = unit;
         _ids = ids;
         _time = time;
+        _probe = probe;
     }
 
     /// <summary>Adds a taxpayer, disabled. It is enabled by <see cref="EnableAsync"/> once its certificate is set.</summary>
@@ -196,10 +201,129 @@ public sealed partial class TaxpayerSettingsService
             return SettingsResult<Taxpayer>.Invalid(failure == "expired" ? "certificate.expired" : "certificate.commonName");
         }
 
+        if (_probe is not null)
+        {
+            var test = await _probe.TestAsync(taxpayer, _time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+            if (!test.Passed)
+            {
+                return SettingsResult<Taxpayer>.Invalid("connection." + test.Result);
+            }
+        }
+
         taxpayer.Enabled = true;
         taxpayer.EnabledMarker = true;
         taxpayer.UpdatedAt = _time.GetUtcNow();
         return await CommitAsync(taxpayer, [], "taxpayer.enabledExists", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Changes the values of a taxpayer that may change after it is created: not the seller, the EIC and the environment, which its certificate and its sales are tied to. A value that is not given is left as it is.</summary>
+    public async Task<SettingsResult<Taxpayer>> UpdateAsync(Guid taxpayerId, TaxpayerChanges changes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        var problems = new List<string>();
+        if (changes.HasAuthorisingEic && changes.AuthorisingEic is not null && !EicMask().IsMatch(changes.AuthorisingEic))
+        {
+            problems.Add("eic_poverujiciho");
+        }
+
+        if (changes.ResponseTimeLimitSeconds is < 2)
+        {
+            problems.Add("responseTimeLimitSeconds");
+        }
+
+        if (changes.HasDefaultUnit && changes.DefaultUnit is not null && !(int.TryParse(changes.DefaultUnit, out var unitNumber) && unitNumber is >= 1 and <= 999_999_999))
+        {
+            problems.Add("defaultUnit");
+        }
+
+        if (changes.HasDefaultPointOfSale && changes.DefaultPointOfSale is not null && !PointMask().IsMatch(changes.DefaultPointOfSale))
+        {
+            problems.Add("defaultPointOfSale");
+        }
+
+        if (problems.Count > 0)
+        {
+            return SettingsResult<Taxpayer>.Invalid([.. problems]);
+        }
+
+        var taxpayer = await _taxpayers.GetAsync(taxpayerId, cancellationToken).ConfigureAwait(false);
+        if (taxpayer is null)
+        {
+            return SettingsResult<Taxpayer>.NotFound();
+        }
+
+        if (changes.HasAuthorisingEic)
+        {
+            taxpayer.AuthorisingEic = changes.AuthorisingEic;
+        }
+
+        taxpayer.MultiTaxpayer = changes.MultiTaxpayer ?? taxpayer.MultiTaxpayer;
+        taxpayer.ResponseTimeLimitSeconds = changes.ResponseTimeLimitSeconds ?? taxpayer.ResponseTimeLimitSeconds;
+        if (changes.HasDefaultUnit)
+        {
+            taxpayer.DefaultUnit = changes.DefaultUnit;
+        }
+
+        if (changes.HasDefaultPointOfSale)
+        {
+            taxpayer.DefaultPointOfSale = changes.DefaultPointOfSale;
+        }
+
+        taxpayer.UpdatedAt = _time.GetUtcNow();
+        return await CommitAsync(taxpayer, [], "taxpayer.conflict", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Runs the verification-mode send (A4): the authority checks the certificate and the message and registers nothing. The taxpayer is unchanged.</summary>
+    public async Task<SettingsResult<ConnectionTestOutcome>> TestConnectionAsync(Guid taxpayerId, CancellationToken cancellationToken)
+    {
+        var taxpayer = await _taxpayers.GetAsync(taxpayerId, cancellationToken).ConfigureAwait(false);
+        if (taxpayer is null)
+        {
+            return SettingsResult<ConnectionTestOutcome>.NotFound();
+        }
+
+        var outcome = _probe is null
+            ? new ConnectionTestOutcome("notReady", null, [], ["probe"])
+            : await _probe.TestAsync(taxpayer, _time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+        return SettingsResult<ConnectionTestOutcome>.Ok(outcome);
+    }
+
+    /// <summary>Renames a registration unit. The number never changes: sales carry it.</summary>
+    public async Task<SettingsResult<RegistrationUnit>> RenameUnitAsync(Guid unitId, string name, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
+        {
+            return SettingsResult<RegistrationUnit>.Invalid("name");
+        }
+
+        var unit = await _taxpayers.GetUnitAsync(unitId, cancellationToken).ConfigureAwait(false);
+        if (unit is null)
+        {
+            return SettingsResult<RegistrationUnit>.NotFound();
+        }
+
+        unit.Name = name.Trim();
+        unit.UpdatedAt = _time.GetUtcNow();
+        return await CommitAsync(unit, [], "unit.conflict", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Renames a point of sale. Its code never changes: sales carry it.</summary>
+    public async Task<SettingsResult<PointOfSale>> RenamePointOfSaleAsync(Guid pointId, string? name, CancellationToken cancellationToken)
+    {
+        if (name is { Length: > 200 })
+        {
+            return SettingsResult<PointOfSale>.Invalid("name");
+        }
+
+        var point = await _taxpayers.GetPointAsync(pointId, cancellationToken).ConfigureAwait(false);
+        if (point is null)
+        {
+            return SettingsResult<PointOfSale>.NotFound();
+        }
+
+        point.Name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        point.UpdatedAt = _time.GetUtcNow();
+        return await CommitAsync(point, [], "pointOfSale.conflict", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Disables the taxpayer: no sale is made for it, and what waits is not sent (F1).</summary>

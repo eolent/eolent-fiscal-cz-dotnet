@@ -149,6 +149,21 @@ public sealed class EfTaxpayerStore : ITaxpayerStore
             .OrderBy(static t => t.CertificateNotAfter).ThenBy(static t => t.Id).Take(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Taxpayer>> ListAsync(Guid? sellerId, CancellationToken cancellationToken)
+        => await _context.Set<Taxpayer>().AsNoTracking().Where(t => sellerId == null || t.SellerId == sellerId).OrderBy(static t => t.CreatedAt).ThenBy(static t => t.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RegistrationUnit>> ListUnitsAsync(Guid? taxpayerId, CancellationToken cancellationToken)
+        => await _context.Set<RegistrationUnit>().AsNoTracking().Where(u => taxpayerId == null || u.TaxpayerId == taxpayerId).OrderBy(static u => u.CreatedAt).ThenBy(static u => u.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PointOfSale>> ListPointsAsync(Guid? unitId, CancellationToken cancellationToken)
+        => await _context.Set<PointOfSale>().AsNoTracking().Where(p => unitId == null || p.UnitId == unitId).OrderBy(static p => p.CreatedAt).ThenBy(static p => p.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public Task<PointOfSale?> GetPointAsync(Guid pointId, CancellationToken cancellationToken) => _context.Set<PointOfSale>().SingleOrDefaultAsync(p => p.Id == pointId, cancellationToken);
+
+    /// <inheritdoc />
     public Task<RegistrationUnit?> FindUnitAsync(Guid taxpayerId, int idJednotky, CancellationToken cancellationToken)
         => _context.Set<RegistrationUnit>().SingleOrDefaultAsync(u => u.TaxpayerId == taxpayerId && u.IdJednotky == idJednotky, cancellationToken);
 
