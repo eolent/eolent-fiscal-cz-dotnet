@@ -60,6 +60,13 @@ public static partial class LocalChecks
         return problems;
     }
 
+    /// <summary>Checks the message uuid (uuid_zpravy): the interface description allows the versions 1 to 5 and the RFC variant, and recommends version 4. A version 7 uuid, which the platform's id generator makes, is a schema error (answer code 3).</summary>
+    public static IReadOnlyList<LocalCheckProblem> Uuid(string uuidZpravy)
+    {
+        ArgumentNullException.ThrowIfNull(uuidZpravy);
+        return UuidMask().IsMatch(uuidZpravy) ? [] : [new("uuid_zpravy", "The message uuid must be a version 1 to 5 uuid of the RFC variant (version 4 is recommended).")];
+    }
+
     /// <summary>Checks the serialized envelope: at most <see cref="MaxMessageBytes"/> and only the characters the interface allows (tab, line feed, carriage return and 32 to 126).</summary>
     public static IReadOnlyList<LocalCheckProblem> Envelope(string envelope)
     {
@@ -77,6 +84,9 @@ public static partial class LocalChecks
 
         return problems;
     }
+
+    [GeneratedRegex(@"\A[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex UuidMask();
 
     [GeneratedRegex(@"\ACZ[0-9]{8,10}\z", RegexOptions.CultureInvariant)]
     private static partial Regex EicMask();

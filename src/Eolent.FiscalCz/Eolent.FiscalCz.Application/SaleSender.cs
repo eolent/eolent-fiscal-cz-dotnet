@@ -88,7 +88,7 @@ public sealed class SaleSender
             return SendResult.NotDue;
         }
 
-        var (claimed, plan) = SaleOutbox.Claim(record, now, ClaimTtl, _ids.NewId().ToString());
+        var (claimed, plan) = SaleOutbox.Claim(record, now, ClaimTtl, Guid.NewGuid().ToString()); // a version 4 uuid: the authority's schema rejects the version 7 of the id generator (answer code 3)
         Apply(sale, claimed);
         var attempt = new SaleAttempt { Id = _ids.NewId(), SaleId = sale.Id, Number = claimed.Attempts, UuidZpravy = plan.UuidZpravy, PrvniZaslani = plan.PrvniZaslani, StartedAt = now };
         _sales.Add(attempt);

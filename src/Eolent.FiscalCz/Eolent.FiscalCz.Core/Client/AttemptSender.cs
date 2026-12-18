@@ -35,6 +35,7 @@ public sealed class AttemptSender
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(taxpayerCertificate);
         var problems = LocalChecks.Sale(sale).ToList();
+        problems.AddRange(LocalChecks.Uuid(plan.UuidZpravy));
         if (TaxpayerCertificateCheck.Check(taxpayerCertificate, sale.EicPopl, now) is { } certificateProblem)
         {
             problems.Add(new LocalCheckProblem("certificate", certificateProblem == "expired" ? "The taxpayer's certificate has expired." : "The certificate's common name is not the taxpayer's EIC."));
@@ -66,6 +67,7 @@ public sealed class AttemptSender
         ArgumentNullException.ThrowIfNull(uuidZpravy);
         ArgumentNullException.ThrowIfNull(taxpayerCertificate);
         var problems = LocalChecks.Sale(sale).ToList();
+        problems.AddRange(LocalChecks.Uuid(uuidZpravy));
         if (TaxpayerCertificateCheck.Check(taxpayerCertificate, sale.EicPopl, now) is { } certificateProblem)
         {
             problems.Add(new LocalCheckProblem("certificate", certificateProblem == "expired" ? "The taxpayer's certificate has expired." : "The certificate's common name is not the taxpayer's EIC."));

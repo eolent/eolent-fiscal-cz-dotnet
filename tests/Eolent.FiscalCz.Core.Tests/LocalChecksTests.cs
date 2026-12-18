@@ -11,6 +11,28 @@ public class LocalChecksTests
     public void A_good_sale_has_no_problem() => Assert.Empty(LocalChecks.Sale(Good));
 
     [Theory]
+    [InlineData("e23e5a5a-08d7-4a08-844d-2b6c6b60621d", true)]
+    [InlineData("123E4567-E89B-12D3-A456-426614174000", true)]
+    [InlineData("01a28778-0b6a-787a-a701-c752c30043c9", false)]
+    [InlineData("e23e5a5a-08d7-4a08-044d-2b6c6b60621d", false)]
+    [InlineData("e23e5a5a08d74a08844d2b6c6b60621d", false)]
+    [InlineData("", false)]
+    public void The_message_uuid_is_a_version_one_to_five_uuid_of_the_rfc_variant(string uuid, bool good) => Assert.Equal(good, LocalChecks.Uuid(uuid).Count == 0);
+
+    [Fact]
+    public async Task A_message_with_a_version_seven_uuid_is_refused_locally_without_a_call()
+    {
+        using var client = new Eolent.FiscalCz.Client.EetClient(new Eolent.FiscalCz.Client.EetClientOptions { Endpoint = new Uri("http://127.0.0.1:9/"), ResponseTimeLimit = TimeSpan.FromSeconds(2) });
+        using var taxpayer = HubFiles.CertWithKey("taxpayer");
+        var sender = new Eolent.FiscalCz.Client.AttemptSender(client, AnswerFixtures.Trust(), Eolent.FiscalCz.Outbox.EetEnvironment.Production);
+
+        var result = await sender.SendAsync(Good, new Eolent.FiscalCz.Outbox.AttemptPlan(Guid.CreateVersion7().ToString(), true), taxpayer, AnswerFixtures.Now);
+
+        Assert.Null(result.Call);
+        Assert.Contains(result.LocalProblems, static p => p.Code == "uuid_zpravy");
+    }
+
+    [Theory]
     [InlineData("eic_popl", "CZ1234567")]
     [InlineData("eic_popl", "SK99999990")]
     [InlineData("eic_popl", "CZ99999990\n")]

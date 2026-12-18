@@ -149,7 +149,7 @@ public interface IConnectionProbe
     Task<ConnectionTestOutcome> TestAsync(Taxpayer taxpayer, DateTimeOffset now, CancellationToken cancellationToken);
 }
 
-/// <summary>The real probe, over the same client pool and certificates as the sender. The test value is fixed and obviously a test: the taxpayer's unit and point of sale (or 1 and TEST), the number <c>TEST/1</c>, and an amount of zero.</summary>
+/// <summary>The real probe, over the same client pool and certificates as the sender. The test value is fixed and obviously a test: the taxpayer's unit and point of sale (or 11 and TEST), the number <c>TEST/1</c>, and an amount of zero.</summary>
 public sealed class EetConnectionProbe : IConnectionProbe
 {
     private readonly EetClientPool _pool;
@@ -179,7 +179,7 @@ public sealed class EetConnectionProbe : IConnectionProbe
             return NotReady("certificate");
         }
 
-        var unit = int.TryParse(taxpayer.DefaultUnit, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : 1;
+        var unit = int.TryParse(taxpayer.DefaultUnit, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : 11;
         var values = new SaleValues(taxpayer.EicPopl, unit, taxpayer.DefaultPointOfSale ?? "TEST", "TEST/1", SaleDerivation.SoldAt(now), 0m);
         var environment = taxpayer.Environment == FiscalEnvironments.Production ? EetEnvironment.Production : EetEnvironment.Playground;
         var result = await new AttemptSender(connection.Client, connection.Trust, environment).VerifyAsync(values, Guid.NewGuid().ToString(), certificate, now, cancellationToken).ConfigureAwait(false);
