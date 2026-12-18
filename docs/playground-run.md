@@ -34,6 +34,12 @@ The first run was made with a throwaway program over the Core library (no databa
 | Amounts | Zero and negative amounts were acknowledged. |
 | The EIC of the sale and the certificate | A sale whose EIC differs from the certificate's common name was acknowledged. The local check (`TaxpayerCertificateCheck`) is therefore the only guard, and it stays. |
 
+## The whole module against the playground
+
+The first run used the Core library only. A second run put the module in a real pipeline (tenancy, authentication, permissions, PostgreSQL in Docker, the real transport and the sending sweep) and made every call over HTTP: create a taxpayer, `PUT` its certificate, `POST .../test`, `PATCH enabled`, add a unit, `POST /sales`, read the sale until it settled. It was run with each of the three shared test certificates and every sale was `acknowledged`; the connection test said `works` each time and the answer to the sale never contained the certificate or its password.
+
+It found one defect that no earlier test could: the sender made each attempt's `uuid_zpravy` with the platform's id generator, which makes version 7 uuids, and the authority's schema takes versions 1 to 5 only (the answer was error 3 and the sale `rejected`). Attempts now use a version 4 uuid, and `LocalChecks.Uuid` refuses any other before a call. The run needs a host that has the kernel's Data Protection key ring configured (`Eolent:DataProtection:KeysPath`), as the kernel demands of a host that stores secrets, and a Jobs module (or a stand-in that runs `FiscalCz.Sales.SendPending`) for the sweep to start the send job.
+
 ## Not shown by the playground
 
 - Rejections of a sale for data reasons (the playground acknowledged everything that was well-formed and signed). The mapping of error codes 2, 6, 7 and 8 to `rejected` rests on the interface description and the hub scenarios.

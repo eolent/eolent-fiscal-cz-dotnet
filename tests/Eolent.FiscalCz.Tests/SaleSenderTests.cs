@@ -121,6 +121,7 @@ public sealed class SaleSenderTests
 
         Assert.Equal([true, false, false], transport.Plans.Select(static p => p.PrvniZaslani));
         Assert.Equal(3, transport.Plans.Select(static p => p.UuidZpravy).Distinct().Count());
+        Assert.All(transport.Plans, static p => Assert.Empty(Eolent.FiscalCz.Message.LocalChecks.Uuid(p.UuidZpravy)));
     }
 
     [Fact]
