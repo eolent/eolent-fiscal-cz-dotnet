@@ -134,12 +134,18 @@ public static class SalesApi
         endpoints.MapPost("/api/v1/fiscal-cz/sales/{saleId}/resend", (Func<string, HttpContext, SaleCommandService, ISaleStore, TimeProvider, Task<IResult>>)ResendAsync)
             .RequirePermission("FiscalCz.Sales.Resend")
             .EolentOperation(FiscalCzEndpoints.Module, "fiscalCzSalesResend", Tenancy.TenantScoped, "RegisteredSale", "Put a rejected sale back to pending after a fix. It keeps its six values; its next attempt is a repeat (prvni_zaslani false, a new uuid_zpravy). 409 for a sale that is not rejected, 422 for one that was rejected before it had its values.")
-            .Produces<SaleResponse>(StatusCodes.Status200OK);
+            .Produces<SaleResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
         endpoints.MapPost("/api/v1/fiscal-cz/sales", (Func<HttpContext, SaleCommandService, ISaleStore, IServiceProvider, Task<IResult>>)RegisterAsync)
             .RequirePermission("FiscalCz.Sales.Register")
             .EolentOperation(FiscalCzEndpoints.Module, "fiscalCzSalesRegister", Tenancy.TenantScoped, "RegisteredSale", "Register a sale directly, for a cash register that does not use Payments: the taxpayer, the unit, the point of sale, the number, the time and the amount. Needs an Idempotency-Key; the same key and body returns the first answer, the same key and another body is 422. Answers 202 with the sale's id; the query wait (seconds, at most 10) holds the answer until the acknowledgement arrives.")
             .Accepts<RegisterSale>("application/json")
-            .Produces<RegisteredSaleResponse>(StatusCodes.Status202Accepted);
+            // The key is checked by this module (A3 requires it and keeps it unique per tenant), so the operation is not made idempotent by the platform; it only declares the header and the wait, so that a typed client can send them.
+            .WithMetadata(new EolentIdempotentAttribute())
+            .WithQueryParameter("wait", "integer", "Seconds (0 to 10) to hold the answer until the acknowledgement arrives; without it the answer is immediate.")
+            .Produces<RegisteredSaleResponse>(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
         return endpoints;
     }
 
