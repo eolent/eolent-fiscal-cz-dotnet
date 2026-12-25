@@ -11,6 +11,7 @@ The C# implementation of the **fiscal-cz** add-on of Eolent (hub [ADR 0030](http
 ```
 src/Eolent.FiscalCz/Eolent.FiscalCz.Core   kernel-independent core: message, answers, decisions
 tests/Eolent.FiscalCz.Core.Tests           tests; Hub/ is the hub's conformance material (scripts/sync-hub.sh), do not edit it by hand
+openapi/fiscal-cz.v1.json                  the golden OpenAPI description of the module's API; eolent-fiscal-cz-react generates its types from it. Rewrite it with EOLENT_UPDATE_OPENAPI=1 (OpenApiTests), check the diff, commit
 scripts/sync-hub.sh                        copies the hub's material and records its commit in Hub/HUB_REF
 ```
 
