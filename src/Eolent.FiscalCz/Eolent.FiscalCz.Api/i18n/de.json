@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "Die erste Zustellung dieses Ereignisses wird noch verarbeitet; der Absender wiederholt sie.",
+  "FiscalCz.Sale.Invalid.Detail": "Der Wert besteht die Prüfungen nicht, die die Behörde anwenden würde: siehe Feld.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "Der Steuerpflichtige existiert nicht oder ist nicht freigeschaltet: Nur ein freigeschalteter Steuerpflichtiger registriert Verkäufe.",
+  "FiscalCz.Sale.Duplicate.Detail": "Ein Verkauf mit diesen Werten oder mit diesem Schlüssel wurde bereits registriert.",
+  "FiscalCz.Sale.NotRejected.Detail": "Nur ein abgelehnter Verkauf kann erneut gesendet werden.",
+  "FiscalCz.Sale.NotResendable.Detail": "Der Verkauf wurde abgelehnt, bevor er seine Werte erhielt, daher gibt es nichts erneut zu senden.",
+  "FiscalCz.Webhook.Processing.Title": "Das Ereignis wird verarbeitet",
+  "FiscalCz.Sale.Invalid.Title": "Der Verkauf ist ungültig",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "Der Steuerpflichtige ist nicht freigeschaltet",
+  "FiscalCz.Sale.Duplicate.Title": "Der Verkauf existiert bereits",
+  "FiscalCz.Sale.NotRejected.Title": "Der Verkauf ist nicht abgelehnt",
+  "FiscalCz.Sale.NotResendable.Title": "Der Verkauf kann nicht erneut gesendet werden",
+  "FiscalCz.Settings.Invalid.Detail": "Der Wert ist nicht zulässig: siehe Feld und Begründung.",
+  "FiscalCz.Settings.Invalid.Title": "Die Einstellung ist ungültig",
+  "FiscalCz.Settings.Conflict.Detail": "Dasselbe existiert bereits, ein anderer Steuerpflichtiger des Verkäufers ist freigeschaltet, oder es hat sich inzwischen geändert.",
+  "FiscalCz.Settings.Conflict.Title": "Die Einstellung steht im Konflikt"
+}

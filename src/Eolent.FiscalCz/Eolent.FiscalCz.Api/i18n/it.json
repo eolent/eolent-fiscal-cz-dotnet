@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "La prima consegna di questo evento è ancora in elaborazione; il mittente la ripete.",
+  "FiscalCz.Sale.Invalid.Detail": "Il valore non supera i controlli che l’autorità applicherebbe: veda il campo.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "Il contribuente non esiste o non è abilitato: solo un contribuente abilitato registra le vendite.",
+  "FiscalCz.Sale.Duplicate.Detail": "Una vendita con questi valori, o con questa chiave, è già stata registrata.",
+  "FiscalCz.Sale.NotRejected.Detail": "Solo una vendita rifiutata può essere inviata di nuovo.",
+  "FiscalCz.Sale.NotResendable.Detail": "La vendita è stata rifiutata prima di avere i propri valori, quindi non c’è nulla da inviare di nuovo.",
+  "FiscalCz.Webhook.Processing.Title": "L’evento è in elaborazione",
+  "FiscalCz.Sale.Invalid.Title": "La vendita non è valida",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "Il contribuente non è abilitato",
+  "FiscalCz.Sale.Duplicate.Title": "La vendita esiste già",
+  "FiscalCz.Sale.NotRejected.Title": "La vendita non è rifiutata",
+  "FiscalCz.Sale.NotResendable.Title": "La vendita non può essere inviata di nuovo",
+  "FiscalCz.Settings.Invalid.Detail": "Il valore non è accettabile: veda il campo e il motivo.",
+  "FiscalCz.Settings.Invalid.Title": "L’impostazione non è valida",
+  "FiscalCz.Settings.Conflict.Detail": "La stessa cosa esiste già, è abilitato un altro contribuente del venditore oppure nel frattempo è cambiata.",
+  "FiscalCz.Settings.Conflict.Title": "L’impostazione è in conflitto"
+}

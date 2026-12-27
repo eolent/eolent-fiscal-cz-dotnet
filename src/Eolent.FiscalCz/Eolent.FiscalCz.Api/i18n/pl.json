@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "Pierwsze dostarczenie tego zdarzenia jest nadal przetwarzane; nadawca ponowi je.",
+  "FiscalCz.Sale.Invalid.Detail": "Wartość nie przechodzi kontroli, które zastosowałby urząd: zobacz pole.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "Podatnik nie istnieje lub nie jest włączony: sprzedaż rejestruje tylko włączony podatnik.",
+  "FiscalCz.Sale.Duplicate.Detail": "Sprzedaż z tymi wartościami lub z tym kluczem została już zarejestrowana.",
+  "FiscalCz.Sale.NotRejected.Detail": "Ponownie wysłać można tylko odrzuconą sprzedaż.",
+  "FiscalCz.Sale.NotResendable.Detail": "Sprzedaż została odrzucona, zanim otrzymała swoje wartości, więc nie ma czego wysyłać ponownie.",
+  "FiscalCz.Webhook.Processing.Title": "Zdarzenie jest przetwarzane",
+  "FiscalCz.Sale.Invalid.Title": "Sprzedaż jest nieprawidłowa",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "Podatnik nie jest włączony",
+  "FiscalCz.Sale.Duplicate.Title": "Sprzedaż już istnieje",
+  "FiscalCz.Sale.NotRejected.Title": "Sprzedaż nie jest odrzucona",
+  "FiscalCz.Sale.NotResendable.Title": "Sprzedaży nie można wysłać ponownie",
+  "FiscalCz.Settings.Invalid.Detail": "Wartość jest niedopuszczalna: zobacz pole i powód.",
+  "FiscalCz.Settings.Invalid.Title": "Ustawienie jest nieprawidłowe",
+  "FiscalCz.Settings.Conflict.Detail": "To samo już istnieje, włączony jest inny podatnik tego sprzedawcy lub dane zmieniły się w międzyczasie.",
+  "FiscalCz.Settings.Conflict.Title": "Ustawienie jest w konflikcie"
+}

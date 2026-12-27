@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "La première remise de cet événement est encore en cours de traitement ; l’expéditeur la répète.",
+  "FiscalCz.Sale.Invalid.Detail": "La valeur ne satisfait pas aux contrôles que l’administration appliquerait : voir le champ.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "Le contribuable n’existe pas ou n’est pas activé : seul un contribuable activé enregistre des ventes.",
+  "FiscalCz.Sale.Duplicate.Detail": "Une vente avec ces valeurs, ou avec cette clé, a déjà été enregistrée.",
+  "FiscalCz.Sale.NotRejected.Detail": "Seule une vente rejetée peut être renvoyée.",
+  "FiscalCz.Sale.NotResendable.Detail": "La vente a été rejetée avant d’avoir ses valeurs ; il n’y a donc rien à renvoyer.",
+  "FiscalCz.Webhook.Processing.Title": "L’événement est en cours de traitement",
+  "FiscalCz.Sale.Invalid.Title": "La vente n’est pas valide",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "Le contribuable n’est pas activé",
+  "FiscalCz.Sale.Duplicate.Title": "La vente existe déjà",
+  "FiscalCz.Sale.NotRejected.Title": "La vente n’est pas rejetée",
+  "FiscalCz.Sale.NotResendable.Title": "La vente ne peut pas être renvoyée",
+  "FiscalCz.Settings.Invalid.Detail": "La valeur n’est pas acceptable : voir le champ et le motif.",
+  "FiscalCz.Settings.Invalid.Title": "Le paramètre n’est pas valide",
+  "FiscalCz.Settings.Conflict.Detail": "La même chose existe déjà, un autre contribuable du vendeur est activé, ou cela a changé entre-temps.",
+  "FiscalCz.Settings.Conflict.Title": "Le paramètre est en conflit"
+}

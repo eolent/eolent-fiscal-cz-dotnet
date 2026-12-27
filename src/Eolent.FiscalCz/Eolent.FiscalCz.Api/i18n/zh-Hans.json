@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "该事件的首次投递仍在处理中；发送方会重新发送。",
+  "FiscalCz.Sale.Invalid.Detail": "该值未通过主管机关会进行的检查：请查看相应字段。",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "该纳税人不存在或未启用：只有已启用的纳税人才能登记销售。",
+  "FiscalCz.Sale.Duplicate.Detail": "已登记过具有这些值或这个键的销售。",
+  "FiscalCz.Sale.NotRejected.Detail": "只有被拒绝的销售才能重新发送。",
+  "FiscalCz.Sale.NotResendable.Detail": "该销售在获得其值之前就已被拒绝，因此没有可重新发送的内容。",
+  "FiscalCz.Webhook.Processing.Title": "事件正在处理中",
+  "FiscalCz.Sale.Invalid.Title": "该销售无效",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "该纳税人未启用",
+  "FiscalCz.Sale.Duplicate.Title": "该销售已存在",
+  "FiscalCz.Sale.NotRejected.Title": "该销售未被拒绝",
+  "FiscalCz.Sale.NotResendable.Title": "该销售无法重新发送",
+  "FiscalCz.Settings.Invalid.Detail": "该值不可接受：请查看相应字段和原因。",
+  "FiscalCz.Settings.Invalid.Title": "该设置无效",
+  "FiscalCz.Settings.Conflict.Detail": "相同的内容已存在，或该卖方的另一个纳税人已启用，或其在此期间已发生变化。",
+  "FiscalCz.Settings.Conflict.Title": "该设置存在冲突"
+}
