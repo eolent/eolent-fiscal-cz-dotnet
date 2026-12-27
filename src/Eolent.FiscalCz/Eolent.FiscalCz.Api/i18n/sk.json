@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "Prvé doručenie tejto udalosti sa stále spracúva; odosielateľ ho zopakuje.",
+  "FiscalCz.Sale.Invalid.Detail": "Hodnota nespĺňa kontroly, ktoré by uplatnil úrad: pozrite si pole.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "Daňovník neexistuje alebo nie je povolený: tržby registruje iba povolený daňovník.",
+  "FiscalCz.Sale.Duplicate.Detail": "Tržba s týmito hodnotami alebo s týmto kľúčom už bola zaregistrovaná.",
+  "FiscalCz.Sale.NotRejected.Detail": "Znova odoslať sa dá iba zamietnutá tržba.",
+  "FiscalCz.Sale.NotResendable.Detail": "Tržba bola zamietnutá skôr, než dostala svoje hodnoty, takže nie je čo znova odoslať.",
+  "FiscalCz.Webhook.Processing.Title": "Udalosť sa spracúva",
+  "FiscalCz.Sale.Invalid.Title": "Tržba nie je platná",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "Daňovník nie je povolený",
+  "FiscalCz.Sale.Duplicate.Title": "Tržba už existuje",
+  "FiscalCz.Sale.NotRejected.Title": "Tržba nie je zamietnutá",
+  "FiscalCz.Sale.NotResendable.Title": "Tržbu nemožno znova odoslať",
+  "FiscalCz.Settings.Invalid.Detail": "Hodnota nie je prijateľná: pozrite si pole a dôvod.",
+  "FiscalCz.Settings.Invalid.Title": "Nastavenie nie je platné",
+  "FiscalCz.Settings.Conflict.Detail": "To isté už existuje, je povolený iný daňovník predávajúceho alebo sa to medzitým zmenilo.",
+  "FiscalCz.Settings.Conflict.Title": "Nastavenie je v konflikte"
+}

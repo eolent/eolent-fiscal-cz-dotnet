@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "De eerste aflevering van deze gebeurtenis wordt nog verwerkt; de afzender herhaalt haar.",
+  "FiscalCz.Sale.Invalid.Detail": "De waarde doorstaat de controles niet die de autoriteit zou toepassen: zie het veld.",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "De belastingplichtige bestaat niet of is niet ingeschakeld: alleen een ingeschakelde belastingplichtige registreert verkopen.",
+  "FiscalCz.Sale.Duplicate.Detail": "Een verkoop met deze waarden, of met deze sleutel, is al geregistreerd.",
+  "FiscalCz.Sale.NotRejected.Detail": "Alleen een afgewezen verkoop kan opnieuw worden verzonden.",
+  "FiscalCz.Sale.NotResendable.Detail": "De verkoop is afgewezen voordat hij zijn waarden had, dus er valt niets opnieuw te verzenden.",
+  "FiscalCz.Webhook.Processing.Title": "Gebeurtenis wordt verwerkt",
+  "FiscalCz.Sale.Invalid.Title": "De verkoop is niet geldig",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "De belastingplichtige is niet ingeschakeld",
+  "FiscalCz.Sale.Duplicate.Title": "De verkoop bestaat al",
+  "FiscalCz.Sale.NotRejected.Title": "De verkoop is niet afgewezen",
+  "FiscalCz.Sale.NotResendable.Title": "De verkoop kan niet opnieuw worden verzonden",
+  "FiscalCz.Settings.Invalid.Detail": "De waarde is niet aanvaardbaar: zie het veld en de reden.",
+  "FiscalCz.Settings.Invalid.Title": "De instelling is niet geldig",
+  "FiscalCz.Settings.Conflict.Detail": "Hetzelfde bestaat al, een andere belastingplichtige van de verkoper is ingeschakeld, of het is intussen gewijzigd.",
+  "FiscalCz.Settings.Conflict.Title": "De instelling is in conflict"
+}

@@ -1,0 +1,18 @@
+{
+  "FiscalCz.Webhook.Processing.Detail": "このイベントの最初の配信がまだ処理中です。送信元が再送します。",
+  "FiscalCz.Sale.Invalid.Detail": "値が、当局が適用する検証に合格しません。フィールドを確認してください。",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Detail": "納税者が存在しないか、有効になっていません。売上を登録できるのは、有効な納税者だけです。",
+  "FiscalCz.Sale.Duplicate.Detail": "これらの値、またはこのキーの売上は、既に登録されています。",
+  "FiscalCz.Sale.NotRejected.Detail": "再送できるのは、拒否された売上だけです。",
+  "FiscalCz.Sale.NotResendable.Detail": "売上は値が確定する前に拒否されたため、再送するものがありません。",
+  "FiscalCz.Webhook.Processing.Title": "イベントを処理中です",
+  "FiscalCz.Sale.Invalid.Title": "売上が無効です",
+  "FiscalCz.Sale.TaxpayerNotEnabled.Title": "納税者が有効になっていません",
+  "FiscalCz.Sale.Duplicate.Title": "売上は既に存在します",
+  "FiscalCz.Sale.NotRejected.Title": "売上は拒否されていません",
+  "FiscalCz.Sale.NotResendable.Title": "売上を再送できません",
+  "FiscalCz.Settings.Invalid.Detail": "この値は受け付けられません。フィールドと理由を確認してください。",
+  "FiscalCz.Settings.Invalid.Title": "設定が無効です",
+  "FiscalCz.Settings.Conflict.Detail": "同じものが既に存在するか、販売者の別の納税者が有効になっているか、その間に変更されました。",
+  "FiscalCz.Settings.Conflict.Title": "設定が競合しています"
+}
